@@ -1,0 +1,44 @@
+{
+  "name": "@mwa.js/bridge",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "description": "Independent typed MAX mini-app bridge",
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs && tsc -p tsconfig.json && node ../../scripts/cjs-types.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "repository": {
+    "type": "git",
+    "directory": "packages/bridge",
+    "url": "git+https://github.com/Max-Web-Apps/mwa.js.git"
+  },
+  "homepage": "https://max-web-apps.github.io/mwa.js/",
+  "bugs": {
+    "url": "https://github.com/Max-Web-Apps/mwa.js/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

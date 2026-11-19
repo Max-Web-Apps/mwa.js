@@ -1,0 +1,17 @@
+{
+  "name": "mwa-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev --host 127.0.0.1 --port 5174",
+    "build": "vitepress build",
+    "preview": "vitepress preview --host 127.0.0.1 --port 4174",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@mwa.js/bridge": "workspace:*",
+    "@mwa.js/init-data": "workspace:*",
+    "@mwa.js/sdk": "workspace:*",
+    "vitepress": "1.6.4"
+  }
+}

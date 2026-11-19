@@ -1,0 +1,54 @@
+{
+  "name": "@mwa.js/sdk-react",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "description": "React hooks for the MAX mini-app SDK",
+  "peerDependencies": {
+    "@mwa.js/sdk": "workspace:^",
+    "react": "^18.0.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs && tsc -p tsconfig.json && node ../../scripts/cjs-types.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "repository": {
+    "type": "git",
+    "directory": "packages/sdk-react",
+    "url": "git+https://github.com/Max-Web-Apps/mwa.js.git"
+  },
+  "homepage": "https://max-web-apps.github.io/mwa.js/",
+  "bugs": {
+    "url": "https://github.com/Max-Web-Apps/mwa.js/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

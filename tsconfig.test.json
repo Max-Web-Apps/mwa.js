@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler"
+  },
+  "include": [
+    "packages/**/*.test.ts",
+    "vitest.config.ts",
+    "playwright.config.ts",
+    "tests/browser/**/*.ts",
+    "apps/docs/snippets/**/*.test.ts"
+  ]
+}

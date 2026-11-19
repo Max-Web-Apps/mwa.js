@@ -1,0 +1,35 @@
+{
+  "name": "mwa.js",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.10.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck && tsc --noEmit -p tsconfig.test.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "smoke": "node scripts/smoke.mjs",
+    "check": "pnpm build && pnpm typecheck && pnpm lint && pnpm test && pnpm smoke",
+    "docs:dev": "pnpm --filter mwa-docs dev",
+    "docs:build": "pnpm --filter mwa-docs build",
+    "docs:preview": "pnpm --filter mwa-docs preview",
+    "release:pack": "node scripts/release.mjs pack",
+    "release:smoke": "node scripts/release.mjs smoke"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.39.0",
+    "happy-dom": "^20.0.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.71.1",
+    "vite": "^6.3.3",
+    "vitest": "^3.2.4",
+    "semver": "7.8.5"
+  }
+}
