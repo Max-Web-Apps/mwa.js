@@ -107,7 +107,7 @@ function inspectArchives() {
     assert.equal(packed.publishConfig?.access, 'public');
     assert.equal(packed.publishConfig?.registry, registry);
     assert.deepEqual(packed.exports, manifest.exports);
-    for (const file of ['LICENSE', 'dist/index.js', 'dist/index.cjs', 'dist/index.d.ts', 'dist/index.d.cts']) {
+    for (const file of ['README.md', 'LICENSE', 'dist/index.js', 'dist/index.cjs', 'dist/index.d.ts', 'dist/index.d.cts']) {
       assert(files.has('package/' + file), manifest.name + ' is missing ' + file);
     }
     for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies', 'devDependencies']) {
