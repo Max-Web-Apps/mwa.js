@@ -1,10 +1,12 @@
-import { backButton, init, launchParams, supports } from '@mwa.js/sdk';
+import { backButton, init, initData } from '@mwa.js/sdk';
 
 export function mountMiniApp(profile: HTMLElement, navigateBack: () => void) {
   const dispose = init();
-  profile.textContent = launchParams()?.initDataUnsafe?.user?.first_name ?? 'Гость';
+  initData.restore();
+  profile.textContent = initData.unsafe()?.user?.first_name ?? 'Гость';
 
-  if (supports('BackButton.show') && supports('BackButton.onClick') && supports('BackButton.offClick')) {
+  if (backButton.isSupported()) {
+    backButton.mount();
     backButton.onClick(navigateBack);
     backButton.show();
   }

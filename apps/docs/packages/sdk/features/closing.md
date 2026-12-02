@@ -2,20 +2,27 @@
 
 MAX может запросить подтверждение закрытия мини-приложения. Включайте его, когда пользователь ещё не сохранил изменения.
 
-```ts
-import {
-  disableClosingConfirmation,
-  enableClosingConfirmation,
-  supports,
-} from '@mwa.js/sdk';
+После `init()` проверьте `closingBehavior.isSupported()` и вызовите `closingBehavior.mount()`. `closingBehavior.isMounted()` сообщает, смонтирован ли компонент.
 
-export function setUnsavedChanges(dirty: boolean) {
-  if (dirty && supports('enableClosingConfirmation')) {
-    enableClosingConfirmation();
-  } else if (!dirty && supports('disableClosingConfirmation')) {
-    disableClosingConfirmation();
-  }
+```ts
+import { closingBehavior } from '@mwa.js/sdk';
+
+export function trackUnsavedChanges() {
+  if (!closingBehavior.isSupported()) return;
+
+  closingBehavior.mount();
+
+  return {
+    setDirty(dirty: boolean) {
+      if (dirty) closingBehavior.enableConfirmation();
+      else closingBehavior.disableConfirmation();
+    },
+    dispose() {
+      closingBehavior.disableConfirmation();
+      closingBehavior.unmount();
+    },
+  };
 }
 ```
 
-Обе функции отправляют команды без возвращаемого результата. Вызовите `disableClosingConfirmation()` после сохранения, пока SDK инициализирован. [Подтверждение закрытия в MAX](https://dev.max.ru/docs/webapps/bridge)
+`enableConfirmation()` и `disableConfirmation()` отправляют команды без возвращаемого результата. `closingBehavior.isConfirmationEnabled()` возвращает текущий снимок, а `closingBehavior.isConfirmationEnabled.subscribe(...)` отслеживает его изменения. После сохранения вызовите `disableConfirmation()`, а при уходе с экрана — `unmount()`. [Состояние и подписки](/packages/sdk/state)

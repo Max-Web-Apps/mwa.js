@@ -3,10 +3,12 @@
 Клиентский SDK связывает приложение с MAX через собственный Bridge. Он предоставляет инициализацию, состояние интерфейса и функции для нативных действий.
 
 ```ts
-import { init, launchParams } from '@mwa.js/sdk';
+import { init, initData, launchParams } from '@mwa.js/sdk';
 
 const dispose = init();
+initData.restore();
 const platform = launchParams()?.platform;
+const firstName = initData.unsafe()?.user?.first_name;
 // Вызовите dispose при размонтировании.
 ```
 
@@ -14,7 +16,7 @@ const platform = launchParams()?.platform;
 
 - [Инициализация и очистка](/packages/sdk/initialization)
 - [Состояние и подписки](/packages/sdk/state)
-- [Bridge и дополнительные методы](/packages/bridge/methods)
+- [Команды и события Bridge](/packages/bridge/methods)
 
 ## Возможности
 

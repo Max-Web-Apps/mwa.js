@@ -22,10 +22,6 @@ export interface UnsafeInitData {
   readonly start_param?: string;
 }
 
-export interface MaxBridgeError {
-  error: { code: string; message?: string };
-}
-
 export interface ViewportSize {
   height: string;
   width: string;
@@ -196,4 +192,15 @@ export interface LaunchParams {
   readonly platform: MaxPlatform | undefined;
   readonly version: string | undefined;
   readonly deviceName: string | undefined;
+}
+
+export interface BridgeOptions {
+  /** HTTPS origin of the parent MAX client when running in an iframe. */
+  targetOrigin?: string;
+}
+
+declare global {
+  interface Window {
+    readonly WebApp?: MaxWebApp;
+  }
 }

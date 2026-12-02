@@ -1,10 +1,9 @@
-import { getWebApp, isMMA, retrieveLaunchParams, supports } from '@mwa.js/bridge';
+import { isMMA, request, retrieveLaunchParams } from '@mwa.js/bridge';
 
-export async function readClientContext() {
-  const webApp = getWebApp();
-  if (!webApp || !isMMA(webApp)) return;
+export async function readClientViewport() {
+  if (!isMMA()) return;
 
-  const { platform, version } = retrieveLaunchParams(webApp);
-  const context = supports('getLaunchContext', webApp) ? await webApp.getLaunchContext?.() : undefined;
-  return { platform, version, entryPoint: context?.entryPoint };
+  const { platform, version } = retrieveLaunchParams();
+  const size = await request('WebAppGetViewportSize');
+  return { platform, version, size };
 }

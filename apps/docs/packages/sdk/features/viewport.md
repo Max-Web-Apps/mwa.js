@@ -1,21 +1,20 @@
 # Область просмотра
 
-`viewport.refresh()` запрашивает размеры области просмотра у клиента. Результат содержит строки `width` и `height`. Размеры также публикуются в `viewport.size`.
+После `init()` проверьте `viewport.isSupported()` и дождитесь `viewport.mount()`. `mount()` возвращает `Promise<void>` и загружает начальные размеры. `viewport.isMounted()` сообщает, смонтирован ли компонент.
 
 ```ts
-import { supports, viewport } from '@mwa.js/sdk';
+import { viewport } from '@mwa.js/sdk';
 
-export async function readViewport() {
-  if (!supports('getViewportSize')) return;
-  try {
-    const { width, height } = await viewport.refresh();
-    return width + ' × ' + height;
-  } catch (error) {
-    console.error('Не удалось получить размеры', error);
-  }
+export async function showViewport(label: HTMLElement) {
+  if (!viewport.isSupported()) return;
+
+  await viewport.mount();
+  label.textContent = `${viewport.width()} × ${viewport.height()}`;
+
+  return () => viewport.unmount();
 }
 ```
 
 ## Обновления
 
-Снимок `viewport.size()` равен `undefined` до первого успешного запроса. Вызывайте `refresh()`, когда приложению требуются актуальные данные. Если несколько запросов выполняются одновременно, состояние обновляет результат последнего запроса текущей сессии. [Состояние и подписки](/packages/sdk/state)
+`viewport.width()` и `viewport.height()` возвращают строки или `undefined`, пока компонент не смонтирован. На каждое значение можно подписаться отдельно. На смонтированном компоненте вызовите `await viewport.refresh()`, чтобы обновить оба значения и получить `{ width, height }`. Если запросы выполняются одновременно, состояние обновляет только последний запрос текущего монтирования. При завершении работы с компонентом вызовите `viewport.unmount()`. [Состояние и подписки](/packages/sdk/state)

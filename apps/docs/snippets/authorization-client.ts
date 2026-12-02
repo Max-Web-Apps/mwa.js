@@ -1,7 +1,7 @@
-import { launchParams } from '@mwa.js/sdk';
+import { initData } from '@mwa.js/sdk';
 
 export async function requestUserId(): Promise<string> {
-  const raw = launchParams()?.initData;
+  const raw = initData.raw();
   if (!raw) throw new Error('Данные запуска MAX недоступны.');
 
   const response = await fetch('/api/validate', {

@@ -1,23 +1,32 @@
 # Команды клиента
 
-Публичные методы преобразуются в сообщения транспорта. Аргументы и результаты описаны в [справочнике методов](/packages/bridge/methods) и [менеджеров](/packages/bridge/managers).
+Bridge отправляет сообщения с нативными именами команд MAX. Команды без ожидаемого ответа отправляются через `postEvent`. Для остальных используйте `request`: Bridge добавляет `requestId` и сопоставляет по нему ответ. Поля в таблице относятся к протоколу клиента.
 
-| Метод | Команда | Поля |
-| --- | --- | --- |
-| BackButton.show/hide | WebAppSetupBackButton | isVisible |
-| getViewportSize | WebAppGetViewportSize | requestId |
-| requestContact | WebAppRequestPhone | requestId |
-| enableClosingConfirmation / disableClosingConfirmation | WebAppSetupClosingBehavior | needConfirmation |
-| openLink | WebAppOpenLink | url |
-| openMaxLink | WebAppOpenMaxLink | url |
-| downloadFile | WebAppDownloadFile | url, file_name |
-| shareContent | WebAppShare | text, link |
-| shareMaxContent | WebAppMaxShare | text/link или chatId/messageId |
-| openCodeReader | WebAppOpenCodeReader | fileSelect |
-| getLaunchContext | WebAppGetLaunchContext | requestId |
-| requestScreenMaxBrightness / restoreScreenBrightness | WebAppChangeScreenBrightness | maxBrightness |
-| ScreenCapture | WebAppSetupScreenCaptureBehavior | isScreenCaptureEnabled |
+| Команда | Вызов Bridge | Поля | Вызов SDK |
+| --- | --- | --- | --- |
+| `WebAppSetupBackButton` | `postEvent` | `isVisible` | `backButton.show()`, `backButton.hide()` |
+| `WebAppGetViewportSize` | `request` | — | `viewport.mount()`, `viewport.refresh()` |
+| `WebAppRequestPhone` | `request` | — | `requestContact()`, `safeRequestContact()` |
+| `WebAppSetupClosingBehavior` | `postEvent` | `needConfirmation` | `closingBehavior.enableConfirmation()`, `closingBehavior.disableConfirmation()` |
+| `WebAppOpenLink` | `postEvent` | `url` | `openLink()` |
+| `WebAppOpenMaxLink` | `postEvent` | `url` | `openMaxLink()` |
+| `WebAppDownloadFile` | `request` | `url`, `file_name` | `downloadFile()` |
+| `WebAppShare` | `request` | `text`, `link` | `shareContent()` |
+| `WebAppMaxShare` | `request` | `text` и/или `link`, либо `chatId` и `messageId` как десятичные строки | `shareMaxContent()` |
+| `WebAppOpenCodeReader` | `request` | `fileSelect` | `qrScanner.open()`, `qrScanner.safeOpen()` |
+| `WebAppGetLaunchContext` | `request` | — | — |
 
-Запросы хранилищ используют префиксы `WebAppDeviceStorage` и `WebAppSecureStorage` с окончаниями `SaveKey`, `GetKey`, `Clear`. Удаление отправляет `value: null`. Методы хранилищ и менеджеров получают `queryId` из параметров запуска.
+## Хранилища
 
-Поля и имена сверены с реализацией MAX 18 ноября 2026 года. [Транспорт](/platform/transport)
+Запросы к `deviceStorage` и `secureStorage` используют отдельные команды:
+
+| Операция SDK | Хранилище устройства | Защищённое хранилище | Поля |
+| --- | --- | --- | --- |
+| `setItem()` | `WebAppDeviceStorageSaveKey` | `WebAppSecureStorageSaveKey` | `key`, `value` |
+| `getItem()` | `WebAppDeviceStorageGetKey` | `WebAppSecureStorageGetKey` | `key` |
+| `removeItem()` | `WebAppDeviceStorageSaveKey` | `WebAppSecureStorageSaveKey` | `key`, `value: null` |
+| `clear()` | `WebAppDeviceStorageClear` | `WebAppSecureStorageClear` | — |
+
+Для хранилищ, биометрии, разрешений, тактильного отклика и NFC Bridge также подставляет `queryId` из `query_id` данных запуска.
+
+[Команды устройств и разрешений](/packages/bridge/managers) · [Транспорт](/platform/transport)

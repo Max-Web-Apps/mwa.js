@@ -9,15 +9,15 @@
 `shareMaxContent({ text, link })` открывает выбор чата внутри MAX. Чтобы переслать сообщение бота, передайте `{ mid, chatType }`. Поле `chatType` принимает `DIALOG` или `CHAT`. [Шеринг контента в MAX](https://dev.max.ru/docs/webapps/bridge)
 
 ```ts
-import { shareContent, shareMaxContent, supports } from '@mwa.js/sdk';
+import { shareContent, shareMaxContent } from '@mwa.js/sdk';
 
 export async function shareLink(inMax: boolean) {
   const payload = { text: 'Открыть мини-приложение', link: 'https://max.ru/MyShopBot?startapp=share' };
   try {
-    if (inMax && supports('shareMaxContent')) {
+    if (inMax && shareMaxContent.isSupported()) {
       return (await shareMaxContent(payload)).status;
     }
-    if (!inMax && supports('shareContent')) {
+    if (!inMax && shareContent.isSupported()) {
       return (await shareContent(payload)).status;
     }
   } catch (error) {

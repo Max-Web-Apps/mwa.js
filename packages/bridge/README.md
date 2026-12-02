@@ -1,20 +1,21 @@
 # @mwa.js/bridge
 
-Типизированный доступ к транспорту, методам и менеджерам мини-приложений MAX.
+Типизированные команды, запросы и подписки на события клиента MAX.
 
 ```sh
 npm install @mwa.js/bridge
 ```
 
 ```ts
-import { getWebApp, isMMA, supports } from '@mwa.js/bridge';
+import { isMMA, request } from '@mwa.js/bridge';
 
-const webApp = getWebApp();
-if (webApp && isMMA(webApp) && supports('getViewportSize', webApp)) {
-  const size = await webApp.getViewportSize?.();
+if (isMMA()) {
+  const size = await request('WebAppGetViewportSize');
   console.log(size);
 }
 ```
+
+`postEvent()` отправляет команду без ожидания ответа, `request()` возвращает Promise, а `onEvent()` подписывает обработчик и возвращает функцию отписки. Используйте нативные имена команд и событий MAX.
 
 Bridge самостоятельно связывается с клиентом MAX. Импорт пакета совместим с SSR.
 

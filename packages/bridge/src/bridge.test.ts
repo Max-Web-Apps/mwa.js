@@ -1,18 +1,25 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { getWebApp, isMMA, retrieveLaunchParams, supports, type MaxPlatform, type MaxWebApp } from './index.js';
+import {
+  createWebApp, isMMA, MaxEnvironmentError, onEvent, postEvent, request, retrieveLaunchParams,
+  retrieveRawInitData, supports, type MaxPlatform, type MaxWebApp,
+} from './index.js';
 
 describe('MAX launch context', () => {
-  it('can be imported and called without a browser', () => {
-    expect(getWebApp()).toBeUndefined();
+  it('can be imported and called without a browser', async () => {
+    expect(createWebApp()).toBeUndefined();
     expect(isMMA()).toBe(false);
     expect(supports('requestContact')).toBe(false);
-    expect(() => retrieveLaunchParams()).toThrow(expect.objectContaining({ code: 'max_environment_unavailable' }));
+    expect(() => retrieveLaunchParams()).toThrow(MaxEnvironmentError);
+    expect(() => retrieveRawInitData()).toThrow(MaxEnvironmentError);
+    expect(() => postEvent('WebAppOpenLink', { url: 'https://example.com' })).toThrow(MaxEnvironmentError);
+    expect(() => onEvent('WebAppBackButtonPressed', () => {})).toThrow(MaxEnvironmentError);
+    await expect(request('WebAppGetViewportSize')).rejects.toBeInstanceOf(MaxEnvironmentError);
   });
 
   it('distinguishes a loaded script from a MAX launch', () => {
     vi.stubGlobal('window', { WebApp: { initData: null, version: null, platform: null } });
-    expect(getWebApp()).toBeUndefined();
+    expect(createWebApp()).toBeUndefined();
     expect(isMMA()).toBe(false);
     expect(() => retrieveLaunchParams()).toThrow();
   });
@@ -25,9 +32,10 @@ describe('MAX launch context', () => {
       version: '26.19.2',
     } satisfies MaxWebApp;
     vi.stubGlobal('window', { WebApp: webApp });
-    expect(getWebApp()).toBeUndefined();
+    expect(createWebApp()).toBeUndefined();
     expect(isMMA(webApp)).toBe(true);
     expect(retrieveLaunchParams(webApp)).toEqual({ ...webApp, deviceName: undefined });
+    expect(retrieveRawInitData(webApp)).toBe('key=a%2Bb');
   });
 });
 

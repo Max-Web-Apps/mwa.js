@@ -62,9 +62,8 @@ export default defineConfig({
           text: '@mwa.js/bridge',
           link: packageRoot + 'bridge/',
           items: [
-            { text: 'Методы и совместимость', link: packageRoot + 'bridge/methods' },
-            { text: 'Менеджеры', link: packageRoot + 'bridge/managers' },
-            { text: 'Переход на собственный Bridge', link: packageRoot + 'bridge/migration' },
+            { text: 'Команды, запросы и подписки', link: packageRoot + 'bridge/methods' },
+            { text: 'Устройства и разрешения', link: packageRoot + 'bridge/managers' },
           ],
         },
         {

@@ -13,21 +13,24 @@ npm install @mwa.js/sdk-vue @mwa.js/sdk
 ```vue
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue';
-import { backButton, init, isMMA, useComputed } from '@mwa.js/sdk-vue';
+import { init, initData, isMMA, useComputed } from '@mwa.js/sdk-vue';
 
-const visible = useComputed(backButton.isVisible);
+const profile = useComputed(initData.unsafe);
 let dispose: (() => void) | undefined;
 
 onMounted(() => {
-  if (isMMA()) dispose = init();
+  if (!isMMA()) return;
+
+  dispose = init();
+  initData.restore();
 });
 
 onUnmounted(() => dispose?.());
 </script>
 
 <template>
-  <p>{{ visible ? 'Кнопка «Назад» видна' : 'Кнопка «Назад» скрыта' }}</p>
+  <p>{{ profile?.user?.first_name ?? 'Гость' }}</p>
 </template>
 ```
 
-В скрипте значение доступно как `visible.value`, а шаблон разворачивает ref автоматически. Если SDK инициализирует родитель, дочернему компоненту достаточно вызвать `useComputed`. [Инициализация SDK](/packages/sdk/initialization)
+В скрипте значение доступно как `profile.value`, а шаблон разворачивает ref автоматически. Если SDK инициализирует родитель, дочернему компоненту достаточно вызвать `useComputed`. [Инициализация SDK](/packages/sdk/initialization)

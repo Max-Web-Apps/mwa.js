@@ -7,19 +7,24 @@ npm install @mwa.js/sdk
 ```
 
 ```ts
-import { backButton, init, isMMA, supports } from '@mwa.js/sdk';
+import { backButton, init, initData, isMMA } from '@mwa.js/sdk';
 
-export function mount(status: HTMLElement) {
+export function mount(status: HTMLElement, navigateBack: () => void) {
   if (!isMMA()) return;
 
   const dispose = init();
+  initData.restore();
   const render = (visible: boolean) => {
     status.textContent = visible ? 'Кнопка «Назад» видна' : 'Кнопка скрыта';
   };
 
   render(backButton.isVisible());
   const unsubscribe = backButton.isVisible.subscribe(render);
-  if (supports('BackButton.show')) backButton.show();
+  if (backButton.isSupported()) {
+    backButton.mount();
+    backButton.onClick(navigateBack);
+    backButton.show();
+  }
 
   // Вызовите при размонтировании приложения.
   return () => {
@@ -30,5 +35,7 @@ export function mount(status: HTMLElement) {
 ```
 
 SDK использует собственный Bridge. Откройте приложение по HTTPS через бота MAX.
+
+Для отображения профиля используйте `initData.unsafe()`, а для авторизации отправляйте `initData.raw()` на сервер без повторной сериализации.
 
 [Документация](https://max-web-apps.github.io/mwa.js/packages/sdk/) · [Лицензия MIT](https://github.com/Max-Web-Apps/mwa.js/blob/main/packages/sdk/LICENSE)

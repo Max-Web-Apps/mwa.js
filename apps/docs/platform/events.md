@@ -2,16 +2,23 @@
 
 ## Кнопка «Назад»
 
-Клиент отправляет `WebAppBackButtonPressed`. Подписка в SDK возвращает функцию очистки.
+Клиент отправляет `WebAppBackButtonPressed`. В Bridge на событие подписываются через `onEvent`, а для SDK сначала монтируют `backButton`. Подписка возвращает функцию отписки.
 
 ```ts
 import { backButton, init } from '@mwa.js/sdk';
 
-const dispose = init();
-const unsubscribe = backButton.onClick(() => history.back());
+export function listenForBack() {
+  const dispose = init();
+  if (!backButton.isSupported()) return dispose;
 
-unsubscribe();
-dispose();
+  backButton.mount();
+  const unsubscribe = backButton.onClick(() => history.back());
+
+  return () => {
+    unsubscribe();
+    dispose();
+  };
+}
 ```
 
 ## Ответ на запрос

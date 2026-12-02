@@ -5,11 +5,11 @@
 | Пакет | Когда использовать |
 | --- | --- |
 | [`@mwa.js/sdk`](/packages/sdk/) | Инициализация клиента, реактивное состояние и типизированные обёртки |
-| [`@mwa.js/bridge`](/packages/bridge/) | Прямые вызовы собственного `MaxWebApp` и определение возможностей клиента |
+| [`@mwa.js/bridge`](/packages/bridge/) | Прямые команды, запросы и подписки на события клиента MAX |
 | [`@mwa.js/init-data`](/packages/init-data/) | Извлечение и серверная проверка данных запуска |
 | [`@mwa.js/sdk-react`](/packages/sdk-react) | Подписка на состояние из React |
 | [`@mwa.js/sdk-vue`](/packages/sdk-vue) | Подписка из Vue |
 | [`@mwa.js/sdk-svelte`](/packages/sdk-svelte) | Svelte store из состояния SDK |
 | [`@mwa.js/sdk-solid`](/packages/sdk-solid) | Solid accessor из состояния SDK |
 
-SDK экспортирует API пакета Bridge. Каждый адаптер экспортирует клиентский SDK и собственный `useComputed`. Серверную валидацию импортируйте на стороне Node.js. [Пример авторизации](/platform/authorization)
+Каждый адаптер экспортирует клиентский SDK и собственный `useComputed`. Типы MAX для тестовых объектов, в том числе `MaxWebApp`, доступны из SDK. Функции Bridge для прямого обмена с MAX импортируйте из `@mwa.js/bridge`, а серверную валидацию — на стороне Node.js. [Пример авторизации](/platform/authorization)

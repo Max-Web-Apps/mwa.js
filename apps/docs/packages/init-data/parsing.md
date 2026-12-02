@@ -14,7 +14,7 @@ export function inspectLaunch(url: URL) {
 }
 ```
 
-Если у клиента есть `launchParams()?.initData`, передавайте эту исходную строку напрямую. [Параметры запуска](/platform/launch)
+В приложении с SDK после `initData.restore()` прочитайте `initData.raw()` и отправьте эту строку напрямую. [Параметры запуска](/platform/launch)
 
 ## Структура результата
 

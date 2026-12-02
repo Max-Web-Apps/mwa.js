@@ -13,16 +13,20 @@ npm install @mwa.js/sdk-svelte @mwa.js/sdk
 ```svelte
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { backButton, init, isMMA, useComputed } from '@mwa.js/sdk-svelte';
+  import { init, initData, isMMA, useComputed } from '@mwa.js/sdk-svelte';
 
-  const visible = useComputed(backButton.isVisible);
+  const profile = useComputed(initData.unsafe);
 
   onMount(() => {
-    if (isMMA()) return init();
+    if (!isMMA()) return;
+
+    const dispose = init();
+    initData.restore();
+    return dispose;
   });
 </script>
 
-<p>{$visible ? 'Кнопка «Назад» видна' : 'Кнопка «Назад» скрыта'}</p>
+<p>{$profile?.user?.first_name ?? 'Гость'}</p>
 ```
 
-Синтаксис `$visible` управляет подпиской компонента автоматически. При использовании `visible.subscribe(...)` вне компонента вызовите возвращённую функцию отписки самостоятельно. [Состояние и подписки](/packages/sdk/state)
+Синтаксис `$profile` управляет подпиской компонента автоматически. При использовании `profile.subscribe(...)` вне компонента вызовите возвращённую функцию отписки самостоятельно. [Состояние и подписки](/packages/sdk/state)

@@ -1,28 +1,28 @@
 # Кнопка «Назад»
 
-Проверьте поддержку `BackButton.show` и `BackButton.hide` до изменения видимости. Для регистрации обработчика требуются `BackButton.onClick` и `BackButton.offClick`.
+После `init()` проверьте `backButton.isSupported()` и вызовите `backButton.mount()`. `backButton.isMounted()` сообщает, смонтирован ли компонент.
 
 ## Показ и обработка
 
 ```ts
-import { backButton, supports } from '@mwa.js/sdk';
+import { backButton } from '@mwa.js/sdk';
 
 export function enableBack(navigateBack: () => void) {
-  if (
-    !supports('BackButton.show') || !supports('BackButton.hide')
-    || !supports('BackButton.onClick') || !supports('BackButton.offClick')
-  ) return;
+  if (!backButton.isSupported()) return;
 
+  backButton.mount();
   const offClick = backButton.onClick(navigateBack);
   backButton.show();
+
   return () => {
     offClick();
     backButton.hide();
+    backButton.unmount();
   };
 }
 ```
 
-Вызовите возвращённую функцию при уходе с экрана, пока сессия SDK активна. Очистка сессии также снимает обработчик клика.
+`onClick(callback)` возвращает функцию отписки. Вызовите очистку примера при уходе с экрана, пока сессия SDK активна. Очистка сессии также снимает обработчик клика.
 
 ## Состояние
 

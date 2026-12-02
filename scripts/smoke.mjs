@@ -1,25 +1,39 @@
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 
 const entries = {
-  bridge: 'isMMA',
-  'init-data': 'validate',
-  sdk: 'isMMA',
-  'sdk-react': 'useComputed',
-  'sdk-vue': 'useComputed',
-  'sdk-svelte': 'useComputed',
-  'sdk-solid': 'useComputed',
+  bridge: { isMMA: 'function', postEvent: 'function', request: 'function', onEvent: 'function' },
+  'init-data': { validate: 'function', safeValidate: 'function' },
+  sdk: {
+    init: 'function',
+    isMMA: 'function',
+    initData: 'object',
+    backButton: 'object',
+    closingBehavior: 'object',
+    viewport: 'object',
+    qrScanner: 'object',
+  },
+  'sdk-react': { useComputed: 'function' },
+  'sdk-vue': { useComputed: 'function' },
+  'sdk-svelte': { useComputed: 'function' },
+  'sdk-solid': { useComputed: 'function' },
 };
 
-for (const [name, symbol] of Object.entries(entries)) {
+for (const [name, symbols] of Object.entries(entries)) {
   const check = `
     import assert from 'node:assert/strict';
     import { createRequire } from 'node:module';
     const require = createRequire(import.meta.url);
-    const [pkg, symbol] = process.argv.slice(1);
-    assert.equal(typeof (await import(pkg))[symbol], 'function', pkg + ' ESM ' + symbol);
-    assert.equal(typeof require(pkg)[symbol], 'function', pkg + ' CJS ' + symbol);
+    const [pkg, exports] = process.argv.slice(1);
+    const esm = await import(pkg);
+    const cjs = require(pkg);
+    for (const [symbol, type] of Object.entries(JSON.parse(exports))) {
+      assert.equal(typeof esm[symbol], type, pkg + ' ESM ' + symbol);
+      assert.equal(typeof cjs[symbol], type, pkg + ' CJS ' + symbol);
+    }
   `;
-  const result = spawnSync(process.execPath, ['--input-type=module', '--eval', check, '@mwa.js/' + name, symbol], {
+  const result = spawnSync(process.execPath, ['--input-type=module', '--eval', check, '@mwa.js/' + name, JSON.stringify(symbols)], {
     cwd: new URL('../packages/' + name + '/', import.meta.url),
     stdio: 'inherit',
   });
@@ -27,3 +41,32 @@ for (const [name, symbol] of Object.entries(entries)) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 console.log('ESM and CommonJS import checks passed for all seven packages.');
+
+// Use both export conditions to catch missing or incorrect nested declaration paths.
+const fixtures = new Map([
+  ['.mts', "import * as sdk from '@mwa.js/sdk';"],
+  ['.cts', "import sdk = require('@mwa.js/sdk');"],
+].map(([extension, declaration]) => [
+  fileURLToPath(new URL('../packages/sdk/smoke' + extension, import.meta.url)).replaceAll('\\', '/'),
+  declaration + '\nconst mounted: boolean = sdk.backButton.isMounted();\nconst width: string | undefined = sdk.viewport.width();',
+]));
+const compilerOptions = {
+  module: ts.ModuleKind.NodeNext,
+  target: ts.ScriptTarget.ES2022,
+  types: [],
+  strict: true,
+  noEmit: true,
+};
+const host = ts.createCompilerHost(compilerOptions);
+const readSource = host.getSourceFile;
+host.getSourceFile = (name, options, ...args) => {
+  const source = fixtures.get(name.replaceAll('\\', '/'));
+  return source === undefined ? readSource(name, options, ...args) : ts.createSourceFile(name, source, options);
+};
+const diagnostics = ts.getPreEmitDiagnostics(ts.createProgram([...fixtures.keys()], compilerOptions, host));
+if (diagnostics.length) {
+  console.error(ts.formatDiagnosticsWithColorAndContext(diagnostics, host));
+  process.exitCode = 1;
+} else {
+  console.log('SDK declaration checks passed for ESM and CommonJS.');
+}

@@ -1,48 +1,55 @@
-# Методы и совместимость
+# Команды, запросы и подписки
 
-Вызовы выполняются на объекте `MaxWebApp`. Для вложенных методов передавайте в `supports` путь вида `'HapticFeedback.selectionChanged'`. Функция проверяет наличие метода и применяет известные ограничения платформы и версии. В клиентском SDK `supports` по умолчанию использует объект активной сессии. [Инициализация SDK](/packages/sdk/initialization)
+Функции `@mwa.js/bridge` принимают нативные имена MAX, например `WebAppOpenLink`. Их можно вызывать без инициализации SDK. Поля команд перечислены в [справочнике протокола](/platform/commands).
 
-## Ограничения SDK
+## Отправка команды
 
-| Метод или группа | Где SDK считает их доступными при наличии метода |
-| --- | --- |
-| `getLaunchContext` | Android ≥ 26.19.2, iOS ≥ 26.20.0 |
-| `downloadFile`, `DeviceStorage.*`, `SecureStorage.*` | Android, iOS, desktop |
-| `shareContent`, `BiometricManager.*`, `HapticFeedback.*` | Android, iOS |
-| `NfcManager.*` | Android |
-| Остальные методы | Проверяется наличие соответствующей функции |
-
-Особенности действия зависят от клиента и разрешений пользователя. [Документация MAX Bridge](https://dev.max.ru/docs/webapps/bridge)
-
-## Методы верхнего уровня
-
-| Метод | Вход и результат | Подробнее |
-| --- | --- | --- |
-| `getLaunchContext()` | Promise с `entryPoint: 'tabbar' \| 'default'` | [Чтение контекста](/packages/bridge/) |
-| `requestScreenMaxBrightness()`, `restoreScreenBrightness()` | Promise с `maxBrightness: boolean` | [Яркость и захват экрана](/packages/bridge/managers#screen) |
-| `getViewportSize()` | Promise с `width` и `height` в виде строк | [Размеры](/packages/sdk/features/viewport) |
-| `requestContact()` | Promise с `phone`, `authDate` и `hash` | [Контакт](/packages/sdk/features/contact) |
-| `enableClosingConfirmation()`, `disableClosingConfirmation()` | Команды без результата | [Подтверждение закрытия](/packages/sdk/features/closing) |
-| `openLink(url)`, `openMaxLink(url)` | Команды открытия URL | [Ссылки](/packages/sdk/features/links) |
-| `downloadFile(url, fileName)` | Promise со статусом загрузки или отмены | [Загрузка](/packages/sdk/features/links) |
-| `shareContent(params)`, `shareMaxContent(params)` | Promise со статусом шеринга или отмены | [Шеринг](/packages/sdk/features/sharing) |
-| `openCodeReader(fileSelect?)` | Promise со считанным значением | [QR](/packages/sdk/features/qr) |
-
-## Обработка ошибок
-
-Методы MAX могут отклонить Promise с объектом вида `{ error: { code, message? } }`. При обращении к менеджеру вызовите метод на самом менеджере, чтобы сохранить контекст `this`.
+`postEvent(command, payload, options?)` отправляет команду без ожидания ответа. Укажите поля, предусмотренные выбранной командой.
 
 ```ts
-import { getWebApp, supports } from '@mwa.js/bridge';
+import { postEvent } from '@mwa.js/bridge';
 
-export async function vibrate() {
-  const webApp = getWebApp();
-  if (!webApp || !supports('HapticFeedback.selectionChanged', webApp)) return;
-  try {
-    return await webApp.HapticFeedback?.selectionChanged?.();
-  } catch (error) {
-    const native = error as { error?: { code?: string } };
-    console.error(native?.error?.code ?? 'Ошибка MAX Bridge');
-  }
+export function openHelp() {
+  postEvent('WebAppOpenLink', { url: 'https://example.com/help' });
 }
 ```
+
+## Запрос и ответ {#request}
+
+`request(command, payload?, options?)` отправляет команду и возвращает Promise с типизированным ответом. Поля `payload` зависят от команды. Для команды без полей можно опустить `payload` или передать `undefined`, чтобы указать `options`. Bridge добавляет `requestId` и сопоставляет по нему ответ с запросом.
+
+```ts
+import { request } from '@mwa.js/bridge';
+
+export function readViewport(targetOrigin: string) {
+  return request('WebAppGetViewportSize', undefined, { targetOrigin });
+}
+```
+
+Если Bridge не может определить origin родительского окна iframe, передайте его в `options.targetOrigin`. Та же настройка доступна у `postEvent` и `onEvent`. [Настройки транспорта](/platform/transport)
+
+В `request` можно указать `options.timeout` в миллисекундах или `options.signal` (`AbortSignal`). Отмена прекращает ожидание ответа; клиент MAX всё ещё может выполнить отправленную команду.
+
+## Подписка на событие
+
+`onEvent(name, listener, options?)` подписывает обработчик и возвращает функцию отписки. Событие `WebAppBackButtonPressed` не передаёт аргументов. Вызовите отписку, когда обработчик больше не нужен.
+
+```ts
+import { onEvent, postEvent } from '@mwa.js/bridge';
+
+export function showBackButton(navigateBack: () => void) {
+  const unsubscribe = onEvent('WebAppBackButtonPressed', navigateBack);
+  postEvent('WebAppSetupBackButton', { isVisible: true });
+
+  return () => {
+    unsubscribe();
+    postEvent('WebAppSetupBackButton', { isVisible: false });
+  };
+}
+```
+
+## Доступность и ошибки
+
+Доступность команд зависит от клиента MAX, его версии и разрешений пользователя. В частности, контекст запуска (`WebAppGetLaunchContext`, ответ с `entryPoint: 'tabbar' | 'default'`) доступен на Android с 26.19.2 и на iOS с 26.20.0. Системное меню шеринга (`WebAppShare`) доступно на Android и iOS. [Документация MAX Bridge](https://dev.max.ru/docs/webapps/bridge)
+
+При ошибке MAX запрос отклоняется с объектом вида `{ error: { code, message? } }`. Перехватывайте отклонение Promise: код MAX находится в `error.code` внутри полученного объекта. Ошибки самого транспорта, например неверный `targetOrigin`, имеют собственный `code`. [Транспорт и таймауты](/platform/transport)

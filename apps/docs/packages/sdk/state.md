@@ -6,8 +6,13 @@
 | --- | --- |
 | `isInitialized` | `boolean` |
 | `launchParams` | `LaunchParams \| undefined` |
+| `initData.raw` | `string \| undefined` |
+| `initData.unsafe` | `UnsafeInitData \| undefined` |
 | `backButton.isVisible` | `boolean` |
-| `viewport.size` | `Readonly<ViewportSize> \| undefined` |
+| `closingBehavior.isConfirmationEnabled` | `boolean` |
+| `viewport.width`, `viewport.height` | `string \| undefined` |
+
+`launchParams()` даёт доступ к платформе, версии и другим метаданным запуска. После `init()` вызовите `initData.restore()`: до этого оба снимка `initData` равны `undefined`. `initData.unsafe()` подходит для отображения профиля, а `initData.raw()` возвращает исходную строку для [серверной проверки](/platform/authorization).
 
 ```ts
 import { backButton } from '@mwa.js/sdk';
