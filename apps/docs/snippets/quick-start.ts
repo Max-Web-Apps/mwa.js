@@ -1,7 +1,7 @@
 import { backButton, init, initData } from '@mwa.js/sdk';
 
 export function mountMiniApp(profile: HTMLElement, navigateBack: () => void) {
-  const dispose = init();
+  init();
   initData.restore();
   profile.textContent = initData.unsafe()?.user?.first_name ?? 'Гость';
 
@@ -10,6 +10,4 @@ export function mountMiniApp(profile: HTMLElement, navigateBack: () => void) {
     backButton.onClick(navigateBack);
     backButton.show();
   }
-
-  return dispose;
 }

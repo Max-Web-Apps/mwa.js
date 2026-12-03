@@ -17,7 +17,7 @@ export function trackUnsavedChanges() {
       if (dirty) closingBehavior.enableConfirmation();
       else closingBehavior.disableConfirmation();
     },
-    dispose() {
+    cleanup() {
       closingBehavior.disableConfirmation();
       closingBehavior.unmount();
     },

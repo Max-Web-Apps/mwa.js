@@ -12,13 +12,13 @@ import { onMounted, onUnmounted } from 'vue';
 import { backButton, init, isMWA, useComputed } from '@mwa.js/sdk-vue';
 
 const visible = useComputed(backButton.isVisible);
-let dispose: (() => void) | undefined;
+let cleanup: (() => void) | undefined;
 
 onMounted(() => {
-  if (isMWA()) dispose = init();
+  if (isMWA()) cleanup = init();
 });
 
-onUnmounted(() => dispose?.());
+onUnmounted(() => cleanup?.());
 </script>
 
 <template>

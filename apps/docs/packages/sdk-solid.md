@@ -20,8 +20,8 @@ export function App() {
   onMount(() => {
     if (!isMWA()) return;
 
-    const dispose = init();
-    onCleanup(dispose);
+    const cleanup = init();
+    onCleanup(cleanup);
     initData.restore();
   });
 
@@ -29,4 +29,4 @@ export function App() {
 }
 ```
 
-Адаптер очищает свою подписку, а `onCleanup(dispose)` регистрирует отдельную очистку сессии SDK. Дочерние компоненты могут читать реактивное состояние без повторной инициализации. [Инициализация SDK](/packages/sdk/initialization)
+Адаптер очищает свою подписку, а `onCleanup(cleanup)` регистрирует отдельную очистку сессии SDK. Дочерние компоненты могут читать реактивное состояние без повторной инициализации. [Инициализация SDK](/packages/sdk/initialization)

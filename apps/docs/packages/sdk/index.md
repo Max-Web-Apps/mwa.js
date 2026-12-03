@@ -5,11 +5,10 @@
 ```ts
 import { init, initData, launchParams } from '@mwa.js/sdk';
 
-const dispose = init();
+init();
 initData.restore();
 const platform = launchParams()?.platform;
 const firstName = initData.unsafe()?.user?.first_name;
-// Вызовите dispose при размонтировании.
 ```
 
 ## Основы

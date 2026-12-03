@@ -17,7 +17,7 @@ Origin определяется из `ancestorOrigins` или `document.referrer
 ```ts
 import { init } from '@mwa.js/sdk';
 
-const dispose = init({ targetOrigin: 'https://web.max.ru' });
+init({ targetOrigin: 'https://web.max.ru' });
 ```
 
 Допустимы HTTPS-поддомены `max.ru` и `oneme.ru`. Настройка относится к родительскому клиенту MAX.

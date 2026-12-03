@@ -20,9 +20,9 @@ npm install @mwa.js/sdk-svelte @mwa.js/sdk
   onMount(() => {
     if (!isMWA()) return;
 
-    const dispose = init();
+    const cleanup = init();
     initData.restore();
-    return dispose;
+    return cleanup;
   });
 </script>
 

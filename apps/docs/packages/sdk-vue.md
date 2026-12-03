@@ -16,16 +16,16 @@ import { onMounted, onUnmounted } from 'vue';
 import { init, initData, isMWA, useComputed } from '@mwa.js/sdk-vue';
 
 const profile = useComputed(initData.unsafe);
-let dispose: (() => void) | undefined;
+let cleanup: (() => void) | undefined;
 
 onMounted(() => {
   if (!isMWA()) return;
 
-  dispose = init();
+  cleanup = init();
   initData.restore();
 });
 
-onUnmounted(() => dispose?.());
+onUnmounted(() => cleanup?.());
 </script>
 
 <template>

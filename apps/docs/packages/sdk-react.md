@@ -22,9 +22,9 @@ export function App() {
   useEffect(() => {
     if (!isMWA()) return;
 
-    const dispose = init();
+    const cleanup = init();
     initData.restore();
-    return dispose;
+    return cleanup;
   }, []);
 
   return <p>{profile?.user?.first_name ?? 'Гость'}</p>;

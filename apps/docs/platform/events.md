@@ -8,15 +8,15 @@
 import { backButton, init } from '@mwa.js/sdk';
 
 export function listenForBack() {
-  const dispose = init();
-  if (!backButton.isSupported()) return dispose;
+  const cleanup = init();
+  if (!backButton.isSupported()) return cleanup;
 
   backButton.mount();
   const unsubscribe = backButton.onClick(() => history.back());
 
   return () => {
     unsubscribe();
-    dispose();
+    cleanup();
   };
 }
 ```

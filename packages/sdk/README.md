@@ -6,13 +6,25 @@
 npm install @mwa.js/sdk
 ```
 
+В клиентской точке входа мини-приложения вызовите `init()`.
+
+```ts
+import { init } from '@mwa.js/sdk';
+
+init();
+```
+
+## Инициализация при монтировании
+
+Если SDK инициализируется при монтировании компонента, сохраните возвращённую функцию `cleanup` и вызовите её при размонтировании. В примере `mount()` выполняет инициализацию сам.
+
 ```ts
 import { backButton, init, initData, isMWA } from '@mwa.js/sdk';
 
 export function mount(status: HTMLElement, navigateBack: () => void) {
   if (!isMWA()) return;
 
-  const dispose = init();
+  const cleanup = init();
   initData.restore();
   const render = (visible: boolean) => {
     status.textContent = visible ? 'Кнопка «Назад» видна' : 'Кнопка скрыта';
@@ -29,7 +41,7 @@ export function mount(status: HTMLElement, navigateBack: () => void) {
   // Вызовите при размонтировании приложения.
   return () => {
     unsubscribe();
-    dispose();
+    cleanup();
   };
 }
 ```
