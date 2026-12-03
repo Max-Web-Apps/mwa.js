@@ -1,6 +1,6 @@
 {
   "name": "@mwa.js/sdk-react",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
