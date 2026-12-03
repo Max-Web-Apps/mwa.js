@@ -1,5 +1,5 @@
 export {
-  isMMA,
+  isMWA,
   MaxBridgeError,
   MaxEnvironmentError,
   MaxLaunchParamsError,

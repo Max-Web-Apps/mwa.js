@@ -13,13 +13,13 @@ npm install @mwa.js/sdk-vue @mwa.js/sdk
 ```vue
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue';
-import { init, initData, isMMA, useComputed } from '@mwa.js/sdk-vue';
+import { init, initData, isMWA, useComputed } from '@mwa.js/sdk-vue';
 
 const profile = useComputed(initData.unsafe);
 let dispose: (() => void) | undefined;
 
 onMounted(() => {
-  if (!isMMA()) return;
+  if (!isMWA()) return;
 
   dispose = init();
   initData.restore();

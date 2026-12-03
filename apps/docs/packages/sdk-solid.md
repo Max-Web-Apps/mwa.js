@@ -12,13 +12,13 @@ npm install @mwa.js/sdk-solid @mwa.js/sdk
 
 ```tsx
 import { onCleanup, onMount } from 'solid-js';
-import { init, initData, isMMA, useComputed } from '@mwa.js/sdk-solid';
+import { init, initData, isMWA, useComputed } from '@mwa.js/sdk-solid';
 
 export function App() {
   const profile = useComputed(initData.unsafe);
 
   onMount(() => {
-    if (!isMMA()) return;
+    if (!isMWA()) return;
 
     const dispose = init();
     onCleanup(dispose);

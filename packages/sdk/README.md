@@ -7,10 +7,10 @@ npm install @mwa.js/sdk
 ```
 
 ```ts
-import { backButton, init, initData, isMMA } from '@mwa.js/sdk';
+import { backButton, init, initData, isMWA } from '@mwa.js/sdk';
 
 export function mount(status: HTMLElement, navigateBack: () => void) {
-  if (!isMMA()) return;
+  if (!isMWA()) return;
 
   const dispose = init();
   initData.restore();

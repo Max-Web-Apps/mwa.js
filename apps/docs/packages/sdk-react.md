@@ -14,13 +14,13 @@ npm install @mwa.js/sdk-react @mwa.js/sdk
 
 ```tsx
 import { useEffect } from 'react';
-import { init, initData, isMMA, useComputed } from '@mwa.js/sdk-react';
+import { init, initData, isMWA, useComputed } from '@mwa.js/sdk-react';
 
 export function App() {
   const profile = useComputed(initData.unsafe);
 
   useEffect(() => {
-    if (!isMMA()) return;
+    if (!isMWA()) return;
 
     const dispose = init();
     initData.restore();

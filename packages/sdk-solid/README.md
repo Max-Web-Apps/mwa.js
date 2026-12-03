@@ -8,13 +8,13 @@ npm install @mwa.js/sdk-solid @mwa.js/sdk solid-js
 
 ```tsx
 import { onCleanup, onMount } from 'solid-js';
-import { backButton, init, isMMA, useComputed } from '@mwa.js/sdk-solid';
+import { backButton, init, isMWA, useComputed } from '@mwa.js/sdk-solid';
 
 export function App() {
   const visible = useComputed(backButton.isVisible);
 
   onMount(() => {
-    if (isMMA()) onCleanup(init());
+    if (isMWA()) onCleanup(init());
   });
 
   return <p>{visible() ? 'Кнопка «Назад» видна' : 'Кнопка «Назад» скрыта'}</p>;

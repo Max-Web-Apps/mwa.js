@@ -7,9 +7,9 @@ npm install @mwa.js/bridge
 ```
 
 ```ts
-import { isMMA, request } from '@mwa.js/bridge';
+import { isMWA, request } from '@mwa.js/bridge';
 
-if (isMMA()) {
+if (isMWA()) {
   const size = await request('WebAppGetViewportSize');
   console.log(size);
 }

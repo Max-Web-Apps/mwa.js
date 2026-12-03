@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import {
-  createWebApp, isMMA, MaxEnvironmentError, onEvent, postEvent, request, retrieveLaunchParams,
+  createWebApp, isMWA, MaxEnvironmentError, onEvent, postEvent, request, retrieveLaunchParams,
   retrieveRawInitData, supports, type MaxPlatform, type MaxWebApp,
 } from './index.js';
 
 describe('MAX launch context', () => {
   it('can be imported and called without a browser', async () => {
     expect(createWebApp()).toBeUndefined();
-    expect(isMMA()).toBe(false);
+    expect(isMWA()).toBe(false);
     expect(supports('requestContact')).toBe(false);
     expect(() => retrieveLaunchParams()).toThrow(MaxEnvironmentError);
     expect(() => retrieveRawInitData()).toThrow(MaxEnvironmentError);
@@ -20,7 +20,7 @@ describe('MAX launch context', () => {
   it('distinguishes a loaded script from a MAX launch', () => {
     vi.stubGlobal('window', { WebApp: { initData: null, version: null, platform: null } });
     expect(createWebApp()).toBeUndefined();
-    expect(isMMA()).toBe(false);
+    expect(isMWA()).toBe(false);
     expect(() => retrieveLaunchParams()).toThrow();
   });
 
@@ -33,7 +33,7 @@ describe('MAX launch context', () => {
     } satisfies MaxWebApp;
     vi.stubGlobal('window', { WebApp: webApp });
     expect(createWebApp()).toBeUndefined();
-    expect(isMMA(webApp)).toBe(true);
+    expect(isMWA(webApp)).toBe(true);
     expect(retrieveLaunchParams(webApp)).toEqual({ ...webApp, deviceName: undefined });
     expect(retrieveRawInitData(webApp)).toBe('key=a%2Bb');
   });

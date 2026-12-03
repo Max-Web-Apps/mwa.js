@@ -2,7 +2,7 @@ import { Window } from 'happy-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  backButton, closingBehavior, deviceStorage, init, initData, isInitialized, isMMA, launchParams,
+  backButton, closingBehavior, deviceStorage, init, initData, isInitialized, isMWA, launchParams,
   openLink, qrScanner, requestContact, safeRequestContact, viewport,
   type MaxBackButton, type MaxWebApp, type ViewportSize,
 } from './index.js';
@@ -62,7 +62,7 @@ describe('SDK session', () => {
     }
 
     vi.stubGlobal('window', host);
-    expect(isMMA()).toBe(true);
+    expect(isMWA()).toBe(true);
     dispose = init();
     initData.restore();
     expect(initData.raw()).toBe(raw);

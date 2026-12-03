@@ -9,12 +9,12 @@ npm install @mwa.js/sdk-svelte @mwa.js/sdk svelte
 ```svelte
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { backButton, init, isMMA, useComputed } from '@mwa.js/sdk-svelte';
+  import { backButton, init, isMWA, useComputed } from '@mwa.js/sdk-svelte';
 
   const visible = useComputed(backButton.isVisible);
 
   onMount(() => {
-    if (isMMA()) return init();
+    if (isMWA()) return init();
   });
 </script>
 

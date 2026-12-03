@@ -13,12 +13,12 @@ npm install @mwa.js/sdk-svelte @mwa.js/sdk
 ```svelte
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { init, initData, isMMA, useComputed } from '@mwa.js/sdk-svelte';
+  import { init, initData, isMWA, useComputed } from '@mwa.js/sdk-svelte';
 
   const profile = useComputed(initData.unsafe);
 
   onMount(() => {
-    if (!isMMA()) return;
+    if (!isMWA()) return;
 
     const dispose = init();
     initData.restore();

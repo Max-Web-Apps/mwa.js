@@ -1,7 +1,7 @@
-import { init, isMMA } from '@mwa.js/sdk';
+import { init, isMWA } from '@mwa.js/sdk';
 
 export function connect() {
-  if (isMMA()) return init();
+  if (isMWA()) return init();
   return undefined;
 }
 

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { Window } from 'happy-dom';
 import {
-  createWebApp, isMMA, MaxBridgeError, MaxLaunchParamsError, onEvent, postEvent, request, retrieveLaunchParams,
+  createWebApp, isMWA, MaxBridgeError, MaxLaunchParamsError, onEvent, postEvent, request, retrieveLaunchParams,
   retrieveRawInitData, type PermissionsInfo, type PostEventArguments, type RequestArguments, type ViewportSize,
 } from './index.js';
 
@@ -30,7 +30,7 @@ function native(raw = 'query_id=test&start_param=a%2Bb') {
 describe('independent MAX bridge', () => {
   it('creates an own bridge from launch parameters and a native proxy', () => {
     const { app } = native();
-    expect(isMMA()).toBe(true);
+    expect(isMWA()).toBe(true);
     expect(createWebApp()).toBe(app);
     expect(retrieveLaunchParams().initDataUnsafe?.start_param).toBe('a+b');
     expect(retrieveRawInitData()).toBe('query_id=test&start_param=a%2Bb');

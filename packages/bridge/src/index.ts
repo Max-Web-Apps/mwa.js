@@ -1,4 +1,4 @@
-export { isMMA, onEvent, postEvent, request } from './api.js';
+export { isMWA, onEvent, postEvent, request } from './api.js';
 export { MaxBridgeError, MaxEnvironmentError, MaxLaunchParamsError, type MaxClientError } from './errors.js';
 export { retrieveLaunchParams, retrieveRawInitData } from './launch-params.js';
 export { supports, type MaxMethod } from './versions.js';

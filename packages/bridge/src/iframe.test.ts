@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Window } from 'happy-dom';
-import { createWebApp, isMMA, onEvent, postEvent, request, retrieveRawInitData } from './index.js';
+import { createWebApp, isMWA, onEvent, postEvent, request, retrieveRawInitData } from './index.js';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -44,11 +44,11 @@ describe('iframe transport', () => {
     const add = vi.spyOn(browser, 'addEventListener');
     const remove = vi.spyOn(browser, 'removeEventListener');
     const listener = vi.fn();
-    expect(isMMA()).toBe(false);
+    expect(isMWA()).toBe(false);
     expect(retrieveRawInitData()).toBe('query_id=fixture');
 
     const facade = createWebApp({ targetOrigin: 'https://web.max.ru/' });
-    expect(isMMA()).toBe(true);
+    expect(isMWA()).toBe(true);
     expect(facade).toBe(app());
     const stop = onEvent('WebAppBackButtonPressed', listener);
     postEvent('WebAppSetupBackButton', { isVisible: true });

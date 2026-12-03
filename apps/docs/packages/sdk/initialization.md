@@ -2,13 +2,13 @@
 
 ## Начало сессии
 
-Вызовите `init(options?)` после монтирования приложения на клиенте. Для проверки окружения используйте `isMMA()`. После `init()` вызовите `initData.restore()`, чтобы прочитать исходную строку запуска и данные для отображения.
+Вызовите `init(options?)` после монтирования приложения на клиенте. Для проверки окружения используйте `isMWA()`. После `init()` вызовите `initData.restore()`, чтобы прочитать исходную строку запуска и данные для отображения.
 
 ```ts
-import { init, initData, isInitialized, isMMA, launchParams } from '@mwa.js/sdk';
+import { init, initData, isInitialized, isMWA, launchParams } from '@mwa.js/sdk';
 
 export function mount() {
-  if (!isMMA()) return;
+  if (!isMWA()) return;
 
   const dispose = init();
   initData.restore();

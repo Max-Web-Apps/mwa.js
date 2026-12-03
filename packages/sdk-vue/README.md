@@ -9,13 +9,13 @@ npm install @mwa.js/sdk-vue @mwa.js/sdk vue
 ```vue
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue';
-import { backButton, init, isMMA, useComputed } from '@mwa.js/sdk-vue';
+import { backButton, init, isMWA, useComputed } from '@mwa.js/sdk-vue';
 
 const visible = useComputed(backButton.isVisible);
 let dispose: (() => void) | undefined;
 
 onMounted(() => {
-  if (isMMA()) dispose = init();
+  if (isMWA()) dispose = init();
 });
 
 onUnmounted(() => dispose?.());

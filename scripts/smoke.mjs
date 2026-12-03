@@ -3,11 +3,11 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 const entries = {
-  bridge: { isMMA: 'function', postEvent: 'function', request: 'function', onEvent: 'function' },
+  bridge: { isMWA: 'function', postEvent: 'function', request: 'function', onEvent: 'function' },
   'init-data': { validate: 'function', safeValidate: 'function' },
   sdk: {
     init: 'function',
-    isMMA: 'function',
+    isMWA: 'function',
     initData: 'object',
     backButton: 'object',
     closingBehavior: 'object',

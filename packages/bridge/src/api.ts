@@ -10,7 +10,7 @@ function requireBridge(options?: BridgeOptions) {
 }
 
 /** Detects a launch context. This check does not authenticate the user. */
-export function isMMA(webApp?: MaxWebApp): boolean {
+export function isMWA(webApp?: MaxWebApp): boolean {
   return Boolean(webApp ? webApp.initData : getBridge()?.params.initData);
 }
 

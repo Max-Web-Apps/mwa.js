@@ -13,7 +13,7 @@ const registry = 'https://registry.npmjs.org/';
 const repository = 'git+https://github.com/Max-Web-Apps/mwa.js.git';
 const scope = '@mwa.js/';
 const entryPoints = {
-  bridge: 'isMMA',
+  bridge: 'isMWA',
   'init-data': 'validate',
   sdk: 'init',
   'sdk-react': 'useComputed',

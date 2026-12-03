@@ -20,7 +20,7 @@ test('built documentation works under the Pages path', async ({ page }) => {
   await expect(page.locator('h1')).toHaveText('Транспорт MAX');
   await expect(page.locator('.vp-doc')).toContainText('targetOrigin');
   await page.getByRole('button', { name: 'Поиск по документации' }).click();
-  await page.getByRole('searchbox').fill('isMMA');
+  await page.getByRole('searchbox').fill('isMWA');
   await expect(page.getByRole('option').first()).toBeVisible();
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 390, height: 844 });
