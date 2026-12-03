@@ -14,6 +14,9 @@ export function isMWA(webApp?: MaxWebApp): boolean {
   return Boolean(webApp ? webApp.initData : getBridge()?.params.initData);
 }
 
+/** @deprecated Use {@link isMWA} instead. */
+export const isMMA = isMWA;
+
 /** Sends a MAX command that has no reply. */
 export function postEvent(...args: PostEventArguments): void {
   requireBridge(args[2]).postEvent(...args);

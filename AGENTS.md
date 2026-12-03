@@ -37,7 +37,7 @@ Use pnpm docs:dev, pnpm docs:build, and pnpm docs:preview to work on the documen
 ## Implementation contracts
 
 - The SDK uses its own Bridge. Loading the official `max-web-app.js` conflicts with project requirements.
-- The public environment detection function is named `isMWA`.
+- The public environment detection function is named `isMWA`; `isMMA` is a deprecated alias retained for compatibility.
 - Keep imports SSR-compatible. Access browser globals inside functions that check the environment.
 - Inject a mock `WebApp` through `init({ webApp })`. The SDK's iframe transport supports `targetOrigin`.
 - Preserve `this`, arguments, results, and MAX error codes when calling methods.

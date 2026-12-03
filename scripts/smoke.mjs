@@ -2,22 +2,23 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
+const environment = { isMWA: 'function', isMMA: 'function' };
 const entries = {
-  bridge: { isMWA: 'function', postEvent: 'function', request: 'function', onEvent: 'function' },
+  bridge: { ...environment, postEvent: 'function', request: 'function', onEvent: 'function' },
   'init-data': { validate: 'function', safeValidate: 'function' },
   sdk: {
     init: 'function',
-    isMWA: 'function',
+    ...environment,
     initData: 'object',
     backButton: 'object',
     closingBehavior: 'object',
     viewport: 'object',
     qrScanner: 'object',
   },
-  'sdk-react': { useComputed: 'function' },
-  'sdk-vue': { useComputed: 'function' },
-  'sdk-svelte': { useComputed: 'function' },
-  'sdk-solid': { useComputed: 'function' },
+  'sdk-react': { ...environment, useComputed: 'function' },
+  'sdk-vue': { ...environment, useComputed: 'function' },
+  'sdk-svelte': { ...environment, useComputed: 'function' },
+  'sdk-solid': { ...environment, useComputed: 'function' },
 };
 
 for (const [name, symbols] of Object.entries(entries)) {
@@ -28,9 +29,14 @@ for (const [name, symbols] of Object.entries(entries)) {
     const [pkg, exports] = process.argv.slice(1);
     const esm = await import(pkg);
     const cjs = require(pkg);
-    for (const [symbol, type] of Object.entries(JSON.parse(exports))) {
+    const symbols = JSON.parse(exports);
+    for (const [symbol, type] of Object.entries(symbols)) {
       assert.equal(typeof esm[symbol], type, pkg + ' ESM ' + symbol);
       assert.equal(typeof cjs[symbol], type, pkg + ' CJS ' + symbol);
+    }
+    if ('isMMA' in symbols) {
+      assert.equal(esm.isMMA, esm.isMWA, pkg + ' ESM environment alias');
+      assert.equal(cjs.isMMA, cjs.isMWA, pkg + ' CJS environment alias');
     }
   `;
   const result = spawnSync(process.execPath, ['--input-type=module', '--eval', check, '@mwa.js/' + name, JSON.stringify(symbols)], {

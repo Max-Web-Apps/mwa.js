@@ -4,6 +4,8 @@
 
 Вызовите `init(options?)` после монтирования приложения на клиенте. Для проверки окружения используйте `isMWA()`. После `init()` вызовите `initData.restore()`, чтобы прочитать исходную строку запуска и данные для отображения.
 
+`isMMA()` сохранена как устаревший алиас `isMWA()` для совместимости.
+
 ```ts
 import { init, initData, isInitialized, isMWA, launchParams } from '@mwa.js/sdk';
 
