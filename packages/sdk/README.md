@@ -41,6 +41,7 @@ export function mount(status: HTMLElement, navigateBack: () => void) {
   // Вызовите при размонтировании приложения.
   return () => {
     unsubscribe();
+    if (backButton.isMounted()) backButton.hide();
     cleanup();
   };
 }
@@ -48,6 +49,6 @@ export function mount(status: HTMLElement, navigateBack: () => void) {
 
 SDK использует собственный Bridge. Откройте приложение по HTTPS через бота MAX.
 
-Для отображения профиля используйте `initData.unsafe()`, а для авторизации отправляйте `initData.raw()` на сервер без повторной сериализации.
+Для отображения профиля используйте `initData.unsafe()`: `user.id` и `chat.id` — точные десятичные строки. Для авторизации отправляйте только `initData.raw()` на сервер без повторной сериализации.
 
 [Документация](https://max-web-apps.github.io/mwa.js/packages/sdk/) · [Лицензия MIT](https://github.com/Max-Web-Apps/mwa.js/blob/main/packages/sdk/LICENSE)

@@ -39,8 +39,10 @@ export async function validate(raw: string, botToken: string, options: ValidateO
   }
 
   const authDate = readAuthDate(parameters);
-  if (expiresIn > 0 && Date.now() / 1000 - authDate > expiresIn) {
-    throw new InitDataError('expired', 'The MAX launch data has expired.');
+  if (expiresIn > 0) {
+    const age = Date.now() / 1000 - authDate;
+    if (age < -60) throw new InitDataError('invalid_auth_date', 'The MAX launch date is more than 60 seconds in the future.');
+    if (age > expiresIn) throw new InitDataError('expired', 'The MAX launch data has expired.');
   }
   return parseFields(parameters, hash, authDate);
 }

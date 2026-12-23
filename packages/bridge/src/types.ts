@@ -3,7 +3,7 @@ export type MaxPlatform = 'android' | 'ios' | 'desktop' | 'web';
 export type MaxChatType = 'DIALOG' | 'CHAT' | 'CHANNEL';
 
 export interface UnsafeUser {
-  readonly id: number;
+  readonly id: string;
   readonly first_name: string;
   readonly last_name?: string | null;
   readonly username?: string | null;
@@ -18,7 +18,7 @@ export interface UnsafeInitData {
   readonly query_id?: string;
   readonly ip?: string;
   readonly user?: UnsafeUser;
-  readonly chat?: { readonly id: number; readonly type: MaxChatType };
+  readonly chat?: { readonly id: string; readonly type: MaxChatType };
   readonly start_param?: string;
 }
 
@@ -197,10 +197,4 @@ export interface LaunchParams {
 export interface BridgeOptions {
   /** HTTPS origin of the parent MAX client when running in an iframe. */
   targetOrigin?: string;
-}
-
-declare global {
-  interface Window {
-    readonly WebApp?: MaxWebApp;
-  }
 }

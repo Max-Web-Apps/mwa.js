@@ -1,31 +1,12 @@
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { Window } from 'happy-dom';
+import { native, receiver } from '../test/native.js';
 import {
   createWebApp, isMWA, MaxBridgeError, MaxLaunchParamsError, onEvent, postEvent, request, retrieveLaunchParams,
   retrieveRawInitData, type PermissionsInfo, type PostEventArguments, type RequestArguments, type ViewportSize,
 } from './index.js';
 
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
-
-function receiver(browser: Window) {
-  return (browser as unknown as { WebApp: { sendEvent(name: string, json?: string): unknown } }).WebApp;
-}
-
-function native(raw = 'query_id=test&start_param=a%2Bb') {
-  const browser = new Window({ url: 'https://app.example/#WebAppData=' + encodeURIComponent(raw) + '&WebAppPlatform=android&WebAppVersion=26.20.0' });
-  const commands: { name: string; data: Record<string, unknown> }[] = [];
-  const send = vi.fn(function (this: unknown, name: string, json: string) {
-    expect(this).toBe(proxy);
-    commands.push({ name, data: JSON.parse(json) });
-  });
-  const proxy = { postEvent: send };
-  Object.assign(browser, { WebViewHandler: proxy });
-  vi.stubGlobal('window', browser);
-  const reply = (index: number, data: object) => {
-    receiver(browser).sendEvent('WebAppResult', JSON.stringify({ requestId: commands[index]!.data.requestId, ...data }));
-  };
-  return { browser, commands, reply, send, app: createWebApp()! };
-}
 
 describe('independent MAX bridge', () => {
   it('creates an own bridge from launch parameters and a native proxy', () => {

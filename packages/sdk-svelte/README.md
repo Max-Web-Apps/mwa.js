@@ -1,6 +1,6 @@
 # @mwa.js/sdk-svelte
 
-Адаптер SDK для Svelte. `useComputed` возвращает readable store. В компоненте подписку обслуживает синтаксис `$visible`.
+Адаптер SDK для Svelte. `useComputed` возвращает readable store. В компоненте подписку обслуживает синтаксис `$profile`.
 
 ```sh
 npm install @mwa.js/sdk-svelte @mwa.js/sdk svelte
@@ -9,16 +9,20 @@ npm install @mwa.js/sdk-svelte @mwa.js/sdk svelte
 ```svelte
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { backButton, init, isMWA, useComputed } from '@mwa.js/sdk-svelte';
+  import { init, initData, isMWA, useComputed } from '@mwa.js/sdk-svelte';
 
-  const visible = useComputed(backButton.isVisible);
+  const profile = useComputed(initData.unsafe);
 
   onMount(() => {
-    if (isMWA()) return init();
+    if (!isMWA()) return;
+
+    const cleanup = init();
+    initData.restore();
+    return cleanup;
   });
 </script>
 
-<p>{$visible ? 'Кнопка «Назад» видна' : 'Кнопка «Назад» скрыта'}</p>
+<p>{$profile?.user?.first_name ?? 'Гость'}</p>
 ```
 
 SDK использует собственный Bridge. Откройте приложение по HTTPS через бота MAX.

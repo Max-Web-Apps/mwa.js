@@ -37,14 +37,14 @@ Use pnpm docs:dev, pnpm docs:build, and pnpm docs:preview to work on the documen
 ## Implementation contracts
 
 - The SDK uses its own Bridge. Loading the official `max-web-app.js` conflicts with project requirements.
-- The public environment detection function is named `isMWA`; `isMMA` is a deprecated alias retained for compatibility.
+- The public environment detection function is named `isMWA`.
 - Keep imports SSR-compatible. Access browser globals inside functions that check the environment.
 - Inject a mock `WebApp` through `init({ webApp })`. The SDK's iframe transport supports `targetOrigin`.
 - Preserve `this`, arguments, results, and MAX error codes when calling methods.
 - In iframes, validate the message source and origin. Correlate asynchronous responses using `requestId`.
 - Settle requests once and release timers. Subscriptions and cleanup must handle repeated `init()` calls correctly.
 - Send the raw `initData` string to the server without reserializing it. Use `initDataUnsafe` for display. Authorization relies on server-side validation.
-- Return validated user and chat identifiers as decimal strings, preserving int64 precision. The default expiration period is 3600 seconds, and `expiresIn: 0` disables the age check.
+- Return user and chat identifiers as decimal strings on both client and server, preserving int64 precision. The default expiration period is 3600 seconds with up to 60 seconds of future clock skew, and `expiresIn: 0` disables the age check.
 - Maintain ESM, CommonJS, and both forms of type declarations. Relative TypeScript imports use the `.js` extension.
 - Follow `strict`, `noUncheckedIndexedAccess`, and `exactOptionalPropertyTypes` from the shared TypeScript configuration.
 

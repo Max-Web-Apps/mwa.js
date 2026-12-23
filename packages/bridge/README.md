@@ -19,4 +19,6 @@ if (isMWA()) {
 
 Bridge самостоятельно связывается с клиентом MAX. Импорт пакета совместим с SSR.
 
+`retrieveLaunchParams().initDataUnsafe` содержит данные для отображения. Идентификаторы `user.id` и `chat.id` передаются десятичными строками. Для авторизации отправляйте на сервер исходную строку `retrieveRawInitData()`.
+
 [Документация](https://max-web-apps.github.io/mwa.js/packages/bridge/) · [Лицензия MIT](https://github.com/Max-Web-Apps/mwa.js/blob/main/packages/bridge/LICENSE)

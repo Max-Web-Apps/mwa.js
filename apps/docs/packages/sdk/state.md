@@ -14,6 +14,8 @@
 
 `launchParams()` даёт доступ к платформе, версии и другим метаданным запуска. После `init()` вызовите `initData.restore()`: до этого оба снимка `initData` равны `undefined`. `initData.unsafe()` подходит для отображения профиля, а `initData.raw()` возвращает исходную строку для [серверной проверки](/platform/authorization).
 
+В `initData.unsafe()` идентификаторы `user.id` и `chat.id` представлены точными десятичными строками.
+
 ```ts
 import { backButton } from '@mwa.js/sdk';
 

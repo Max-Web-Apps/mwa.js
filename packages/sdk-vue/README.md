@@ -2,6 +2,8 @@
 
 Адаптер SDK для Vue. `useComputed` возвращает реактивный readonly ref и очищает подписку при завершении области эффектов.
 
+При SSR возвращается снимок без подписки на источник.
+
 ```sh
 npm install @mwa.js/sdk-vue @mwa.js/sdk vue
 ```
@@ -9,20 +11,23 @@ npm install @mwa.js/sdk-vue @mwa.js/sdk vue
 ```vue
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue';
-import { backButton, init, isMWA, useComputed } from '@mwa.js/sdk-vue';
+import { init, initData, isMWA, useComputed } from '@mwa.js/sdk-vue';
 
-const visible = useComputed(backButton.isVisible);
+const profile = useComputed(initData.unsafe);
 let cleanup: (() => void) | undefined;
 
 onMounted(() => {
-  if (isMWA()) cleanup = init();
+  if (!isMWA()) return;
+
+  cleanup = init();
+  initData.restore();
 });
 
 onUnmounted(() => cleanup?.());
 </script>
 
 <template>
-  <p>{{ visible ? 'Кнопка «Назад» видна' : 'Кнопка «Назад» скрыта' }}</p>
+  <p>{{ profile?.user?.first_name ?? 'Гость' }}</p>
 </template>
 ```
 

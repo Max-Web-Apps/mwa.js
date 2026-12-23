@@ -2,18 +2,9 @@
 
 После `init()` проверьте `viewport.isSupported()` и дождитесь `viewport.mount()`. `mount()` возвращает `Promise<void>` и загружает начальные размеры. `viewport.isMounted()` сообщает, смонтирован ли компонент.
 
-```ts
-import { viewport } from '@mwa.js/sdk';
+<<< @/snippets/viewport.ts
 
-export async function showViewport(label: HTMLElement) {
-  if (!viewport.isSupported()) return;
-
-  await viewport.mount();
-  label.textContent = `${viewport.width()} × ${viewport.height()}`;
-
-  return () => viewport.unmount();
-}
-```
+Если `viewport.unmount()` или очистка SDK произошли до ответа клиента, ожидающий `mount()` отклоняется с `AbortError`. Остальные ошибки следует обрабатывать отдельно.
 
 ## Обновления
 

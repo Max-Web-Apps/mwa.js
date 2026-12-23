@@ -1,13 +1,13 @@
 import { InitDataError } from './errors.js';
 import type { Chat, InitData, User } from './types.js';
 
-export function readParameters(raw: string, formEncoded = false): Map<string, string> {
+export function readParameters(raw: string): Map<string, string> {
   const parameters = new Map<string, string>();
   if (!raw) return parameters;
 
   function decode(input: string): string {
     try {
-      return decodeURIComponent(formEncoded ? input.replaceAll('+', ' ') : input);
+      return decodeURIComponent(input.replaceAll('+', ' '));
     } catch {
       throw new InitDataError('malformed_parameters', 'Invalid percent encoding in launch parameters.');
     }
@@ -21,7 +21,7 @@ export function readParameters(raw: string, formEncoded = false): Map<string, st
 
     const key = decode(pair.slice(0, separator));
     const value = decode(pair.slice(separator + 1));
-    if (/[=\r\n]/.test(key) || (!formEncoded && /[\r\n]/.test(value))) {
+    if (/[=\r\n]/.test(key) || /[\r\n]/.test(value)) {
       throw new InitDataError('malformed_parameters', 'Invalid separator in launch parameters.');
     }
     if (parameters.has(key)) {
@@ -41,7 +41,7 @@ export function extractInitData(url: string | URL): string {
     throw new InitDataError('invalid_url', 'Expected an absolute launch URL.');
   }
 
-  const raw = readParameters(fragment, true).get('WebAppData');
+  const raw = readParameters(fragment).get('WebAppData');
   if (!raw) throw new InitDataError('missing_web_app_data', 'The URL fragment has no WebAppData.');
   return raw;
 }

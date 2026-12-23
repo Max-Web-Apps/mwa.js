@@ -33,7 +33,7 @@ export function preventScreenCapture() {
 
 ## Камера и микрофон
 
-Запросы `WebAppPermissionsGetInfo` и `WebAppPermissionsRequestAccess` возвращают отдельное состояние для `camera` и `mic`, включая наличие устройства и выдачу прав на уровне системы и приложения. В запрос доступа передайте массив `permissions`, например `[{ camera: true }]`, и при необходимости `reason`. Для перехода к настройкам есть `WebAppPermissionsOpenMaxSettings` и `WebAppPermissionsOpenSystemSettings`.
+Команды разрешений доступны на Android и в веб-клиенте. Запросы `WebAppPermissionsGetInfo` и `WebAppPermissionsRequestAccess` возвращают отдельное состояние для `camera` и `mic`, включая наличие устройства и выдачу прав на уровне системы и приложения. В запрос доступа передайте массив `permissions`, например `[{ camera: true }]`, и при необходимости `reason`. Для перехода к настройкам есть `WebAppPermissionsOpenMaxSettings` и `WebAppPermissionsOpenSystemSettings`.
 
 ## Тактильный отклик
 

@@ -22,6 +22,7 @@ const platformLimits = new Map<string, readonly MaxPlatform[]>([
   ['DeviceStorage', nonWeb],
   ['HapticFeedback', mobile],
   ['NfcManager', ['android']],
+  ['PermissionsManager', ['android', 'web']],
   ['SecureStorage', nonWeb],
   ['downloadFile', nonWeb],
   ['getLaunchContext', mobile],

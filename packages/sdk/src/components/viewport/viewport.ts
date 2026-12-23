@@ -18,17 +18,25 @@ export const viewport = {
     const session = requireMethod('getViewportSize');
     if (core.isMounted()) return;
     if (pendingMount?.session === session) return pendingMount.promise;
+    pendingMount?.cancel();
 
     const { webApp } = session;
+    let rejectCancellation!: (reason: Error) => void;
+    const cancellation = new Promise<never>((_, reject) => { rejectCancellation = reject; });
     const cancel = () => {
+      rejectCancellation(new DOMException('Viewport mount was aborted.', 'AbortError'));
+      cleanup();
+    };
+    const cleanup = () => {
       session.cleanups.delete(cancel);
       if (pendingMount?.promise === promise) pendingMount = undefined;
     };
-    const promise = Promise.resolve().then(async () => {
+    const request = Promise.resolve().then(async () => {
       if (pendingMount?.promise !== promise || getState().session !== session) return;
       const size = await invoke(session, 'getViewportSize', webApp, webApp.getViewportSize);
       if (pendingMount?.promise === promise) core.mount(session, Object.freeze({ ...size }));
-    }).finally(cancel);
+    });
+    const promise = Promise.race([request, cancellation]).finally(cleanup);
     pendingMount = { session, promise, cancel };
     session.cleanups.add(cancel);
     return promise;

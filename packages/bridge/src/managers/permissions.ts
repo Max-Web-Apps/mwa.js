@@ -1,6 +1,7 @@
 import { clientError, type MaxClientError } from '../errors.js';
 import type { SendRequest } from '../request.js';
 import type { MaxPlatform, MediaPermission, PermissionsInfo, PermissionsManager } from '../types.js';
+import { createOperationQueue } from './operation-queue.js';
 
 function emptyPermission() {
   return {
@@ -12,7 +13,6 @@ function emptyPermission() {
 export function createPermissionsManager(request: SendRequest, platform: MaxPlatform | undefined): PermissionsManager {
   let permissions: PermissionsInfo = { camera: emptyPermission(), mic: emptyPermission() };
   let inited = false;
-  let pending: Promise<PermissionsInfo> | undefined;
   const refused = new Set<string>();
   const snapshot = () => ({ camera: { ...permissions.camera }, mic: { ...permissions.mic } });
   const update = (info: PermissionsInfo) => {
@@ -21,6 +21,11 @@ export function createPermissionsManager(request: SendRequest, platform: MaxPlat
       mic: { ...permissions.mic, ...info.mic },
     };
   };
+  const { init, enqueue } = createOperationQueue(async () => {
+    update(await request('WebAppPermissionsGetInfo'));
+    inited = true;
+    return snapshot();
+  });
   const checkPermissions = (operation: string) => {
     if (!inited) throw clientError(operation + '.not_inited');
   };
@@ -52,45 +57,45 @@ export function createPermissionsManager(request: SendRequest, platform: MaxPlat
     get isMicSystemAccessRequested() { return permissions.mic.systemAccessRequested; },
     get isMicAppAccessGranted() { return permissions.mic.appAccessGranted; },
     get isMicAppAccessRequested() { return permissions.mic.appAccessRequested; },
-    async init() {
-      pending ??= request('WebAppPermissionsGetInfo').then(info => {
-        update(info);
-        inited = true;
-        return snapshot();
-      }).finally(() => { pending = undefined; });
-      return pending;
-    },
+    init,
     async requestAccess(requested, reason) {
-      checkPermissions('permissions_request_access');
       const selected: MediaPermission[] = [...new Set(Array.isArray(requested) ? requested : [requested])];
-      for (const name of selected) {
-        if (platform !== 'web' && !permissions[name].available) {
-          throw clientError('permissions_request_access.' + name + '_not_supported');
+      return enqueue(async () => {
+        checkPermissions('permissions_request_access');
+        for (const name of selected) {
+          if (platform !== 'web' && !permissions[name].available) {
+            throw clientError('permissions_request_access.' + name + '_not_supported');
+          }
         }
-      }
-      const needed = selected.filter(name => {
-        const info = permissions[name];
-        return !(info.appAccessGranted && info.systemAccessGranted)
-          && !(info.appAccessRequested && !info.appAccessGranted)
-          && !(info.systemAccessRequested && !info.systemAccessGranted);
+        const needed = selected.filter(name => {
+          const info = permissions[name];
+          return !(info.appAccessGranted && info.systemAccessGranted)
+            && !(info.appAccessRequested && !info.appAccessGranted)
+            && !(info.systemAccessRequested && !info.systemAccessGranted);
+        });
+        if (!needed.length) return snapshot();
+        try {
+          update(await request('WebAppPermissionsRequestAccess', {
+            reason: reason?.slice(0, 128),
+            permissions: needed.map(name => name === 'camera' ? { camera: true } : { mic: true }),
+          }));
+        } catch (error) {
+          const code = (error as MaxClientError | undefined)?.error?.code?.split('.').pop();
+          for (const name of needed) {
+            const info = permissions[name];
+            if (code === name + '_app_permission_denied' || code === 'app_permission_denied') {
+              info.appAccessRequested = true;
+            }
+            if (code === name + '_system_permission_denied' || code === 'system_permission_denied') {
+              info.systemAccessRequested = true;
+            }
+          }
+          throw error;
+        }
+        return snapshot();
       });
-      if (!needed.length) return snapshot();
-      try {
-        update(await request('WebAppPermissionsRequestAccess', {
-          reason: reason?.slice(0, 128),
-          permissions: needed.map(name => name === 'camera' ? { camera: true } : { mic: true }),
-        }));
-      } catch (error) {
-        const code = (error as MaxClientError | undefined)?.error?.code?.split('.').pop() ?? '';
-        for (const name of needed) {
-          if (code === name + '_app_permission_denied' || code === 'app_permission_denied') permissions[name].appAccessRequested = true;
-          if (code === name + '_system_permission_denied' || code === 'system_permission_denied') permissions[name].systemAccessRequested = true;
-        }
-        throw error;
-      }
-      return snapshot();
     },
-    openMaxSettings: () => settings('max'),
-    openSystemSettings: () => settings('system'),
+    openMaxSettings: () => enqueue(() => settings('max')),
+    openSystemSettings: () => enqueue(() => settings('system')),
   };
 }

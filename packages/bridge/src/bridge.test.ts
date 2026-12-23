@@ -1,4 +1,6 @@
+import { Window } from 'happy-dom';
 import { describe, expect, it, vi } from 'vitest';
+import { FORM_RAW } from '../../../test/fixture.js';
 
 import {
   createWebApp, isMWA, MaxEnvironmentError, onEvent, postEvent, request, retrieveLaunchParams,
@@ -6,6 +8,51 @@ import {
 } from './index.js';
 
 describe('MAX launch context', () => {
+  it('keeps form data intact and ignores the legacy numeric-ID facade in the same window', () => {
+    const host = new Window({ url: 'https://app.example/#WebAppData=' + encodeURIComponent(FORM_RAW) });
+    Object.assign(host, {
+      WebViewHandler: { postEvent: vi.fn() },
+      [Symbol.for('@mwa.js/bridge/runtime/v2')]: { webApp: { initDataUnsafe: { user: { id: 1 } } } },
+    });
+    vi.stubGlobal('window', host);
+    const app = createWebApp()!;
+    expect(app.initData).toBe(FORM_RAW);
+    expect(app.initDataUnsafe).toMatchObject({
+      query_id: 'literal+plus', user: { id: '9223372036854775807', first_name: 'Кот 🐈 + %20' },
+      chat: { id: '-9223372036854775808', type: 'CHAT' },
+    });
+  });
+
+  it.each([false, true])('preserves string IDs and launch data (legacy JSON parser: %s)', legacy => {
+    const parse = JSON.parse;
+    if (legacy) {
+      vi.spyOn(JSON, 'parse').mockImplementation((raw, reviver) =>
+        parse(raw, reviver && ((key, value) => reviver(key, value))));
+    }
+
+    for (const id of ['0', '1', '-123456789', '9007199254740993', '9223372036854775807', '-9223372036854775808']) {
+      const name = 'Лео + "id":123 \\ 987';
+      const user = encodeURIComponent(`{"note":{"id":12},"first_name":${JSON.stringify(name)},"id":${id}}`).replaceAll('%20', '+');
+      const chat = encodeURIComponent(`{"id":${id},"type":"DIALOG"}`);
+      const raw = `user=${user}&chat=${chat}&start_param=a+b%2Bc%2520`;
+      vi.stubGlobal('window', new Window({ url: 'https://app.example/#WebAppData=' + encodeURIComponent(raw) }));
+      const launch = retrieveLaunchParams();
+      expect(launch.initData).toBe(raw);
+      expect(launch.initDataUnsafe).toMatchObject({
+        user: { id, first_name: name }, chat: { id, type: 'DIALOG' }, start_param: 'a b+c%20',
+      });
+    }
+  });
+
+  it('preserves raw data when a display ID is outside int64 or not an integer', () => {
+    const raw = 'user=' + encodeURIComponent('{"id":9223372036854775808,"first_name":"MAX"}')
+      + '&chat=' + encodeURIComponent('{"id":1.5,"type":"DIALOG"}');
+    vi.stubGlobal('window', new Window({ url: 'https://app.example/#WebAppData=' + encodeURIComponent(raw) }));
+    expect(retrieveLaunchParams()).toMatchObject({ initData: raw, initDataUnsafe: {} });
+    expect(retrieveLaunchParams().initDataUnsafe?.user).toBeUndefined();
+    expect(retrieveLaunchParams().initDataUnsafe?.chat).toBeUndefined();
+  });
+
   it('can be imported and called without a browser', async () => {
     expect(createWebApp()).toBeUndefined();
     expect(isMWA()).toBe(false);

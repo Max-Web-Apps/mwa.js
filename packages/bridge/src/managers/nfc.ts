@@ -15,7 +15,7 @@ export function createNfcManager(request: SendRequest): NfcManager {
     get isInited() { return inited; },
     async init() {
       pending ??= request('WebAppNfcGetInfo').then(info => {
-        nfc = { ...nfc, ...info };
+        nfc = { ...info };
         inited = true;
         return { ...nfc };
       }).finally(() => { pending = undefined; });

@@ -34,6 +34,7 @@ export function createRequests(
 
       return new Promise((resolve, reject) => {
         const requestId = prefix + '-' + ++counter;
+        const data = { ...payload, ...(spec.queryId ? { queryId } : {}), requestId };
         const cleanup = () => {
           if (!pending.delete(requestId)) return false;
           clearTimeout(timer);
@@ -49,14 +50,14 @@ export function createRequests(
         pending.set(requestId, result => {
           if (!cleanup()) return;
           if ('error' in result) reject(result);
-          else if (!spec.validate(result)) reject(new MaxBridgeError('invalid_response', 'Malformed MAX response for ' + command));
+          else if (!spec.validate(result, data)) reject(new MaxBridgeError('invalid_response', 'Malformed MAX response for ' + command));
           else resolve(result as RequestResult<Args[0]>);
         });
 
         try {
           signal?.addEventListener('abort', abort, { once: true });
           install();
-          if (pending.has(requestId)) send(command, { ...payload, ...(spec.queryId ? { queryId } : {}), requestId });
+          if (pending.has(requestId)) send(command, data);
           else release();
         } catch (error) {
           fail(error);

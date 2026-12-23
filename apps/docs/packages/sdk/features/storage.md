@@ -4,9 +4,9 @@
 
 | Операция | Параметры | Результат |
 | --- | --- | --- |
-| `setItem` | `key: string, value: string` | Promise с `{ status: 'updated' \| 'removed' }` |
+| `setItem` | `key: string, value: string` | Promise с `{ status: 'updated' }` |
 | `getItem` | `key: string` | Promise с `{ key: string, value: string }` |
-| `removeItem` | `key: string` | Promise с `{ status: 'updated' \| 'removed' }` |
+| `removeItem` | `key: string` | Promise с `{ status: 'removed' }` |
 | `clear` | Без параметров | `Promise<unknown>` с ответом Bridge |
 
 ```ts
@@ -25,5 +25,7 @@ export async function savePreferences(theme: string, sessionId: string) {
   }
 }
 ```
+
+При несовпадении ключа чтения или статуса операции Bridge отклоняет запрос с кодом `invalid_response`.
 
 `clear()` очищает всё соответствующее хранилище мини-приложения. Для отдельных записей используйте `removeItem(key)`. [Хранилища MAX Bridge](https://dev.max.ru/docs/webapps/bridge)

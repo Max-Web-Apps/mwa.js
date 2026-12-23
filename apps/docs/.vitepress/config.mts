@@ -49,6 +49,7 @@ export default defineConfig({
       ],
       '/packages/': [
         { text: 'Все пакеты', link: packageRoot },
+        { text: 'Миграция с v1 на v2', link: packageRoot + 'migration-v2' },
         {
           text: '@mwa.js/sdk',
           link: sdkRoot,

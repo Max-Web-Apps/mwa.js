@@ -13,6 +13,7 @@ const firstName = initData.unsafe()?.user?.first_name;
 
 ## Основы
 
+- [Миграция с v1 на v2](/packages/migration-v2)
 - [Инициализация и очистка](/packages/sdk/initialization)
 - [Состояние и подписки](/packages/sdk/state)
 - [Команды и события Bridge](/packages/bridge/methods)

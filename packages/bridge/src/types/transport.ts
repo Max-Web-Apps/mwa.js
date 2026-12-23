@@ -3,6 +3,7 @@ export type Payload = Record<string, unknown>;
 export type NativeReceiver = (name: string, json?: string) => unknown;
 
 export type HostWindow = Window & {
+  WebApp?: { sendEvent?: NativeReceiver };
   WebViewHandler?: { postEvent(name: string, json: string): void };
 };
 
