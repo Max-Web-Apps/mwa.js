@@ -2,7 +2,7 @@ import type { RequestCommand } from './commands.js';
 import { isPayload, type Payload } from './types/transport.js';
 
 interface RequestSpec {
-  validate(value: Payload): boolean;
+  validate(value: Payload, payload: Payload): boolean;
   queryId?: true;
   timeout?: number;
 }
@@ -33,7 +33,11 @@ function permissions(value: Payload): boolean {
 
 const anyPayload = () => true;
 const storageChange = status('updated', 'removed');
-const storageItem = strings('key', 'value');
+const storageSave = (value: Payload, payload: Payload) =>
+  (typeof payload.value === 'string' && value.status === 'updated')
+  || (payload.value === null && value.status === 'removed');
+const storageItem = (value: Payload, payload: Payload) =>
+  typeof value.key === 'string' && value.key === payload.key && typeof value.value === 'string';
 const opened = status('opened');
 
 export const requestSpecs: Record<RequestCommand, RequestSpec> = {
@@ -46,10 +50,10 @@ export const requestSpecs: Record<RequestCommand, RequestSpec> = {
   WebAppOpenCodeReader: { validate: strings('value'), timeout: 600000 },
   WebAppChangeScreenBrightness: { validate: value => typeof value.maxBrightness === 'boolean' },
   WebAppSetupScreenCaptureBehavior: { validate: value => typeof value.isScreenCaptureEnabled === 'boolean' },
-  WebAppDeviceStorageSaveKey: { validate: storageChange, queryId: true },
+  WebAppDeviceStorageSaveKey: { validate: storageSave, queryId: true },
   WebAppDeviceStorageGetKey: { validate: storageItem, queryId: true },
   WebAppDeviceStorageClear: { validate: anyPayload, queryId: true },
-  WebAppSecureStorageSaveKey: { validate: storageChange, queryId: true },
+  WebAppSecureStorageSaveKey: { validate: storageSave, queryId: true },
   WebAppSecureStorageGetKey: { validate: storageItem, queryId: true },
   WebAppSecureStorageClear: { validate: anyPayload, queryId: true },
   WebAppHapticFeedbackImpact: { validate: status('impactOccured'), queryId: true },
