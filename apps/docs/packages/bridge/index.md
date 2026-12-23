@@ -10,8 +10,6 @@
 | `retrieveLaunchParams()` | `LaunchParams` с исходной строкой и метаданными клиента |
 | `retrieveRawInitData()` | Исходная строка `initData` для проверки на сервере |
 
-`isMMA()` сохранена как устаревший алиас `isMWA()` для совместимости.
-
 `retrieveLaunchParams()` читает данные из URL запуска. Если данные недоступны, функции чтения выбрасывают `MaxEnvironmentError`, а при неверном формате — `MaxLaunchParamsError`. `isMWA()` помогает выбрать интерфейс приложения; подлинность данных проверяет [сервер](/packages/init-data/validation). Отправляйте исходную строку без повторной сериализации.
 
 <<< @/snippets/bridge.ts

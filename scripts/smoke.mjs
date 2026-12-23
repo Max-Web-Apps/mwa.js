@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
-const environment = { isMWA: 'function', isMMA: 'function' };
+const environment = { isMWA: 'function' };
 const entries = {
   bridge: { ...environment, postEvent: 'function', request: 'function', onEvent: 'function' },
   'init-data': { validate: 'function', safeValidate: 'function' },
@@ -34,9 +34,18 @@ for (const [name, symbols] of Object.entries(entries)) {
       assert.equal(typeof esm[symbol], type, pkg + ' ESM ' + symbol);
       assert.equal(typeof cjs[symbol], type, pkg + ' CJS ' + symbol);
     }
-    if ('isMMA' in symbols) {
-      assert.equal(esm.isMMA, esm.isMWA, pkg + ' ESM environment alias');
-      assert.equal(cjs.isMMA, cjs.isMWA, pkg + ' CJS environment alias');
+    if ('isMWA' in symbols) {
+      assert(!('isMMA' in esm) && !('isMMA' in cjs), pkg + ' exports a removed alias');
+    }
+    if (pkg === '@mwa.js/sdk' || pkg.startsWith('@mwa.js/sdk-')) {
+      for (const [producer, consumer] of [[esm, cjs], [cjs, esm]]) {
+        const cleanup = producer.init({ webApp: { initData: 'fixture' } });
+        assert.equal(consumer.isInitialized(), true, pkg + ' mixed imports');
+        consumer.initData.restore();
+        assert.equal(producer.initData.raw(), 'fixture');
+        cleanup();
+        assert.equal(consumer.isInitialized(), false);
+      }
     }
   `;
   const result = spawnSync(process.execPath, ['--input-type=module', '--eval', check, '@mwa.js/' + name, JSON.stringify(symbols)], {
@@ -54,7 +63,16 @@ const fixtures = new Map([
   ['.cts', "import sdk = require('@mwa.js/sdk');"],
 ].map(([extension, declaration]) => [
   fileURLToPath(new URL('../packages/sdk/smoke' + extension, import.meta.url)).replaceAll('\\', '/'),
-  declaration + '\nconst mounted: boolean = sdk.backButton.isMounted();\nconst width: string | undefined = sdk.viewport.width();',
+  declaration + `
+    const mounted: boolean = sdk.backButton.isMounted();
+    const width: string | undefined = sdk.viewport.width();
+    const user: string | undefined = sdk.initData.unsafe()?.user?.id;
+    const chat: string | undefined = sdk.initData.unsafe()?.chat?.id;
+    // @ts-expect-error The native callback is private to the WebView transport.
+    window.WebApp;
+    // @ts-expect-error Deprecated environment alias was removed in v2.
+    sdk.isMMA();
+  `,
 ]));
 const compilerOptions = {
   module: ts.ModuleKind.NodeNext,
