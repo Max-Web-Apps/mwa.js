@@ -8,16 +8,20 @@ npm install @mwa.js/sdk-react @mwa.js/sdk react
 
 ```tsx
 import { useEffect } from 'react';
-import { backButton, init, isMWA, useComputed } from '@mwa.js/sdk-react';
+import { init, initData, isMWA, useComputed } from '@mwa.js/sdk-react';
 
 export function App() {
-  const visible = useComputed(backButton.isVisible);
+  const profile = useComputed(initData.unsafe);
 
   useEffect(() => {
-    if (isMWA()) return init();
+    if (!isMWA()) return;
+
+    const cleanup = init();
+    initData.restore();
+    return cleanup;
   }, []);
 
-  return <p>{visible ? 'Кнопка «Назад» видна' : 'Кнопка «Назад» скрыта'}</p>;
+  return <p>{profile?.user?.first_name ?? 'Гость'}</p>;
 }
 ```
 
