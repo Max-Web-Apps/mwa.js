@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { AUTH_DATE, RAW, TOKEN } from '../../../test/fixture.js';
+import { AUTH_DATE, FORM_RAW, RAW, TOKEN } from '../../../test/fixture.js';
 import { extractInitData, parse, safeValidate, validate } from './index.js';
 
 afterEach(() => vi.useRealTimers());
@@ -16,13 +16,36 @@ describe('validate', () => {
     });
   });
 
-  it('signs all fields, preserves literal plus and decodes values only once', async () => {
+  it('decodes form spaces and escaped plus signs once before checking the independent vector', async () => {
     const options = { expiresIn: 0 };
-    const plus = RAW.replace('a%2Bb', 'a+b');
-    await expect(validate(plus, TOKEN, options)).resolves.toMatchObject({ start_param: 'a+b%20&= Привет' });
+    const form = RAW.replaceAll('%20', '+');
+    await expect(validate(form, TOKEN, options)).resolves.toMatchObject({
+      user: { first_name: 'Лео + & = %' },
+      start_param: 'a+b%20&= Привет',
+    });
+    await expect(validate(RAW.replace('a%2Bb', 'a+b'), TOKEN, options)).rejects.toMatchObject({ code: 'invalid_signature' });
     await expect(validate(RAW.replace('extra=included&', ''), TOKEN, options)).rejects.toMatchObject({ code: 'invalid_signature' });
     await expect(validate(RAW.replace('max-fixture', 'modified'), TOKEN, options)).rejects.toMatchObject({ code: 'invalid_signature' });
     await expect(validate(RAW, 'wrong-token', options)).rejects.toMatchObject({ code: 'invalid_signature' });
+  });
+
+  it('allows one minute of clock skew unless the age check is disabled', async () => {
+    vi.useFakeTimers({ now: (AUTH_DATE - 60) * 1000 });
+    await expect(safeValidate(RAW, TOKEN)).resolves.toMatchObject({ ok: true });
+    vi.setSystemTime((AUTH_DATE - 61) * 1000);
+    await expect(safeValidate(RAW, TOKEN)).resolves.toMatchObject({ ok: false, error: { code: 'invalid_auth_date' } });
+    await expect(safeValidate(RAW, TOKEN, { expiresIn: 0 })).resolves.toMatchObject({ ok: true });
+  });
+
+  it('validates the original form with emoji, int64 limits and a literal plus in query_id', async () => {
+    vi.useFakeTimers({ now: AUTH_DATE * 1000 });
+    const raw = extractInitData('https://app.example/#WebAppData=' + encodeURIComponent(FORM_RAW));
+    expect(raw).toBe(FORM_RAW);
+    await expect(validate(raw, TOKEN)).resolves.toMatchObject({
+      query_id: 'literal+plus',
+      user: { id: '9223372036854775807', first_name: 'Кот 🐈 + %20' },
+      chat: { id: '-9223372036854775808', type: 'CHAT' },
+    });
   });
 
   it('checks the signature before interpreting user JSON', async () => {

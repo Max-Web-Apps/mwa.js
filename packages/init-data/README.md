@@ -21,4 +21,6 @@ export async function verifiedUserId(raw: string): Promise<string | undefined> {
 
 Передавайте исходную строку `initData` с клиента без повторной сериализации. Проверка подписи выполняется на сервере, где хранится токен бота. Подтверждённые ID возвращаются десятичными строками.
 
+При декодировании `+` означает пробел, `%2B` — буквальный плюс. По умолчанию данные действительны один час; допускается опережение серверных часов на 60 секунд. `expiresIn: 0` отключает проверку времени.
+
 [Документация](https://max-web-apps.github.io/mwa.js/packages/init-data/) · [Лицензия MIT](https://github.com/Max-Web-Apps/mwa.js/blob/main/packages/init-data/LICENSE)

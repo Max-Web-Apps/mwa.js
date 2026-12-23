@@ -10,7 +10,7 @@
 | `duplicate_parameter` | Параметр повторяется после декодирования |
 | `missing_hash`, `invalid_hash` | Хеш отсутствует или имеет неверный формат |
 | `invalid_signature` | Подпись не совпала |
-| `invalid_auth_date` | `auth_date` отсутствует или имеет неверный формат |
+| `invalid_auth_date` | `auth_date` отсутствует, имеет неверный формат или при `expiresIn > 0` находится более чем на 60 секунд в будущем |
 | `expired` | Возраст данных превышает `expiresIn` |
 | `invalid_payload` | Некорректный JSON или структура пользователя либо чата |
 
