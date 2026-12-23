@@ -4,3 +4,7 @@ packages:
 
 allowBuilds:
   esbuild: true
+
+# VitePress 1.x still pulls in Vite 5 for its local documentation server.
+overrides:
+  'vitepress>vite': '6.4.6'
