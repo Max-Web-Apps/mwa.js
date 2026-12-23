@@ -8,12 +8,19 @@ import { viewport } from '@mwa.js/sdk';
 export async function showViewport(label: HTMLElement) {
   if (!viewport.isSupported()) return;
 
-  await viewport.mount();
+  try {
+    await viewport.mount();
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') return;
+    throw error;
+  }
   label.textContent = `${viewport.width()} × ${viewport.height()}`;
 
   return () => viewport.unmount();
 }
 ```
+
+Если `viewport.unmount()` или очистка SDK произошли до ответа клиента, ожидающий `mount()` отклоняется с `AbortError`. Остальные ошибки следует обрабатывать отдельно.
 
 ## Обновления
 

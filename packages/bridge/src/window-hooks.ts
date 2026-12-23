@@ -26,7 +26,7 @@ export function installWindowHooks(environment: BridgeEnvironment, receive: Rece
 
   const descriptor = Object.getOwnPropertyDescriptor(host, 'WebApp');
   const existing = host.WebApp;
-  const holder = (existing ?? {}) as { sendEvent?: NativeReceiver };
+  const holder = existing ?? {};
   const previous = Object.getOwnPropertyDescriptor(holder, 'sendEvent');
   const previousCallback = holder.sendEvent;
   const handler: NativeReceiver = (name, json = '{}') => {

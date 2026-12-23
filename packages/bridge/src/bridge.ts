@@ -34,7 +34,8 @@ function createBridge(environment: BridgeEnvironment, params: LaunchParams) {
   return { environment, params, postEvent, request: requests.request, subscribe: events.subscribe };
 }
 
-const bridgeKey = Symbol.for('@mwa.js/bridge/runtime/v2');
+// The v1 facade stored numeric IDs and cannot be reused by v2.
+const bridgeKey = Symbol.for('@mwa.js/bridge@2/runtime');
 type SharedBridge = ReturnType<typeof createBridge> & { webApp?: MaxWebApp };
 type HostWithBridge = Window & { [bridgeKey]?: SharedBridge };
 

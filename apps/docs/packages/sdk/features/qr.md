@@ -16,4 +16,4 @@ export async function readQr() {
 }
 ```
 
-`qrScanner.safeOpen(fileSelect?)` возвращает `Result`: значение доступно в `result.data.value` при `result.ok === true`, а код ошибки MAX — в `result.error.error.code` при `result.ok === false`. Ошибки SDK и транспорта отклоняют Promise.
+`qrScanner.safeOpen(fileSelect?)` возвращает `Result`: значение доступно в `result.data.value` при `result.ok === true`, а код ожидаемого отказа MAX или таймаута `*.request_timeout` — в `result.error.error.code` при `result.ok === false`. Ошибки отправки и SDK отклоняют Promise.

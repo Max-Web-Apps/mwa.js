@@ -19,7 +19,7 @@ function fakeBridge(): MaxWebApp & { click(): void; opened: string[] } {
   };
   const webApp = {
     initData: 'query_id=value%2B+literal&hash=example',
-    initDataUnsafe: { user: { id: 1, first_name: 'MAX' } },
+    initDataUnsafe: { user: { id: '1', first_name: 'MAX' } },
     platform: 'android' as const,
     BackButton: button,
     opened: [] as string[],
@@ -117,6 +117,49 @@ describe('SDK session', () => {
     await expect(safeRequestContact()).rejects.toThrow('unexpected');
     await expect(qrScanner.safeOpen(false)).resolves.toEqual({ ok: true, data: { value: 'code' } });
     expect(openCodeReader).toHaveBeenCalledWith(false);
+  });
+
+  it('returns native refusals and timeouts, but rejects SDK and transport errors', async () => {
+    const refusal = { error: { code: 'client.refused' } };
+    const timeout = { error: { code: 'client.request_contact.request_timeout' } };
+    const transport = Object.assign(new Error('send failed'), { code: 'send_failed' });
+    const sdkError = Object.assign(new Error('SDK error'), { code: 'sdk_not_initialized' });
+    const request = vi.fn().mockRejectedValueOnce(refusal).mockRejectedValueOnce(timeout)
+      .mockRejectedValueOnce(transport).mockRejectedValueOnce(sdkError);
+    const scan = vi.fn().mockRejectedValueOnce(refusal).mockRejectedValueOnce(timeout)
+      .mockRejectedValueOnce(transport).mockRejectedValueOnce(sdkError);
+    dispose = init({ webApp: { ...fakeBridge(), requestContact: request, openCodeReader: scan } });
+    for (const run of [safeRequestContact, qrScanner.safeOpen]) {
+      await expect(run()).resolves.toEqual({ ok: false, error: refusal });
+      await expect(run()).resolves.toEqual({ ok: false, error: timeout });
+      await expect(run()).rejects.toBe(transport);
+      await expect(run()).rejects.toBe(sdkError);
+    }
+  });
+
+  it('preserves actual bridge timeouts and send failures in safe operations', async () => {
+    vi.useFakeTimers();
+    try {
+      const browser = new Window({ url: 'https://app.example/#WebAppData=query_id%3Dtest' });
+      const postEvent = vi.fn();
+      vi.stubGlobal('window', Object.assign(browser, { WebViewHandler: { postEvent } }));
+      dispose = init();
+      const contact = safeRequestContact();
+      const scan = qrScanner.safeOpen();
+      await vi.advanceTimersByTimeAsync(600000);
+      await expect(contact).resolves.toEqual({
+        ok: false, error: { error: { code: 'client.request_phone.request_timeout' } },
+      });
+      await expect(scan).resolves.toEqual({
+        ok: false, error: { error: { code: 'client.open_code_reader.request_timeout' } },
+      });
+      postEvent.mockImplementation(() => { throw new Error('transport'); });
+      await expect(safeRequestContact()).rejects.toMatchObject({ code: 'send_failed' });
+      await expect(qrScanner.safeOpen()).rejects.toMatchObject({ code: 'send_failed' });
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('restores unchanged raw init data and resets it with the session', () => {
@@ -241,12 +284,38 @@ describe('SDK session', () => {
       .mockResolvedValueOnce({ width: '200', height: '400' });
     dispose = init({ webApp: { ...fakeBridge(), getViewportSize } });
     const oldMount = viewport.mount();
+    const cancelled = expect(oldMount).rejects.toMatchObject({ name: 'AbortError' });
     await Promise.resolve();
     viewport.unmount();
     await viewport.mount();
     response.resolve({ width: '900', height: '700' });
-    await oldMount;
+    await cancelled;
     expect(viewport.width()).toBe('200');
     expect(viewport.height()).toBe('400');
   });
+
+  it.each(['unmount', 'dispose', 'replace'] as const)(
+    'aborts a viewport mount on %s before sending or while awaiting a response',
+    async action => {
+      for (const sent of [false, true]) {
+        const response = Promise.withResolvers<ViewportSize>();
+        const getViewportSize = vi.fn().mockReturnValue(response.promise);
+        dispose = init({ webApp: { ...fakeBridge(), getViewportSize } });
+        const first = viewport.mount();
+        const second = viewport.mount();
+        const rejectedFirst = expect(first).rejects.toMatchObject({ name: 'AbortError' });
+        const rejectedSecond = expect(second).rejects.toMatchObject({ name: 'AbortError' });
+        if (sent) await Promise.resolve();
+        if (action === 'unmount') viewport.unmount();
+        else if (action === 'dispose') dispose();
+        else dispose = init({ webApp: fakeBridge() });
+        await Promise.all([rejectedFirst, rejectedSecond]);
+        expect(getViewportSize).toHaveBeenCalledTimes(sent ? 1 : 0);
+        response.reject(new Error('late transport failure'));
+        if (!sent) await response.promise.catch(() => {});
+        await Promise.resolve();
+        expect(viewport.isMounted()).toBe(false);
+      }
+    },
+  );
 });

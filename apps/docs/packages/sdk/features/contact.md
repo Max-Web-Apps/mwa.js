@@ -15,6 +15,6 @@ export async function readPhone() {
 }
 ```
 
-Обе функции предоставляют `isSupported()`. `requestContact()` отклоняет Promise при ошибке клиента. `safeRequestContact()` возвращает `Result`: данные доступны в `result.data` при `result.ok === true`, а нативный код отказа MAX — в `result.error.error.code` при `result.ok === false`. Ошибки использования SDK и ошибки транспорта по-прежнему отклоняют Promise `safeRequestContact()`.
+Обе функции предоставляют `isSupported()`. `requestContact()` отклоняет Promise при ошибке клиента. `safeRequestContact()` возвращает `Result`: данные доступны в `result.data` при `result.ok === true`, а код ожидаемого отказа MAX или таймаута `*.request_timeout` — в `result.error.error.code` при `result.ok === false`. Ошибки отправки и использования SDK отклоняют Promise.
 
 Запрашивайте контакт после действия пользователя. Для проверки запуска используйте отдельно [исходную строку initData](/platform/authorization).
