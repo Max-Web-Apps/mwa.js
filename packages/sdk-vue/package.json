@@ -1,10 +1,22 @@
 {
   "name": "@mwa.js/sdk-vue",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "description": "Vue integration for the MAX mini-app SDK",
+  "keywords": [
+    "max",
+    "max-messenger",
+    "max-mini-apps",
+    "max-web-apps",
+    "mwa.js",
+    "typescript",
+    "sdk",
+    "vue",
+    "vue3",
+    "composition-api"
+  ],
   "peerDependencies": {
     "@mwa.js/sdk": "workspace:^",
     "vue": "^3.3.0"

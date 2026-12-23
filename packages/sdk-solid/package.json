@@ -1,10 +1,21 @@
 {
   "name": "@mwa.js/sdk-solid",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "description": "Solid integration for the MAX mini-app SDK",
+  "keywords": [
+    "max",
+    "max-messenger",
+    "max-mini-apps",
+    "max-web-apps",
+    "mwa.js",
+    "typescript",
+    "sdk",
+    "solidjs",
+    "solid-js"
+  ],
   "peerDependencies": {
     "@mwa.js/sdk": "workspace:^",
     "solid-js": "^1.9.0"

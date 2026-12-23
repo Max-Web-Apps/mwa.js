@@ -1,10 +1,21 @@
 {
   "name": "@mwa.js/sdk-svelte",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "description": "Svelte stores for the MAX mini-app SDK",
+  "keywords": [
+    "max",
+    "max-messenger",
+    "max-mini-apps",
+    "max-web-apps",
+    "mwa.js",
+    "typescript",
+    "sdk",
+    "svelte",
+    "svelte-store"
+  ],
   "peerDependencies": {
     "@mwa.js/sdk": "workspace:^",
     "svelte": "^4.0.0 || ^5.0.0"

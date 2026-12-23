@@ -1,10 +1,21 @@
 {
   "name": "@mwa.js/sdk-react",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "description": "React hooks for the MAX mini-app SDK",
+  "keywords": [
+    "max",
+    "max-messenger",
+    "max-mini-apps",
+    "max-web-apps",
+    "mwa.js",
+    "typescript",
+    "sdk",
+    "react",
+    "react-hooks"
+  ],
   "peerDependencies": {
     "@mwa.js/sdk": "workspace:^",
     "react": "^18.0.0 || ^19.0.0"

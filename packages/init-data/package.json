@@ -1,6 +1,6 @@
 {
   "name": "@mwa.js/init-data",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -8,6 +8,19 @@
     "node": ">=24"
   },
   "description": "Server-side validation of MAX mini-app launch data",
+  "keywords": [
+    "max",
+    "max-messenger",
+    "max-mini-apps",
+    "max-web-apps",
+    "mwa.js",
+    "typescript",
+    "init-data",
+    "initdata",
+    "validation",
+    "authentication",
+    "nodejs"
+  ],
   "files": [
     "dist",
     "LICENSE"
